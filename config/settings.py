@@ -35,6 +35,7 @@ DATABASES = (
     else {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}}
 )
 
+DATABASE_SCHEMA = None
 if database_url:
     database_schema = os.getenv("DATABASE_SCHEMA")
     if not database_schema:
@@ -47,6 +48,7 @@ if database_url:
     # Supavisor transaction mode is used by Vercel. The tenant role has a
     # database-level ALTER ROLE search_path default; disable prepared statements
     # because the shared transaction pooler does not support them.
+    DATABASE_SCHEMA = database_schema
     DATABASES["default"].setdefault("OPTIONS", {})["prepare_threshold"] = None
 
 AUTH_PASSWORD_VALIDATORS = [{"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"}, {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"}, {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"}, {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"}]
