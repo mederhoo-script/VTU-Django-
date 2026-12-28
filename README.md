@@ -1,55 +1,98 @@
 # VTU-Django
 
-A separate Django VTU application powered by the existing MederSub v1 API. It is designed for independent deployments by non-technical platform owners.
+A white-label VTU business application powered by the existing MederSub v1 API. Each deployment is operated by one independent business administrator, who manages their own customers. MederSub remains the transaction engine; it is not the customer-management dashboard for these businesses.
 
-## Infrastructure separation
-- Dedicated Supabase organization: `mederhoodev's Org`.
-- Dedicated Supabase project: `VTU-Django`, ref `qtawkfzqfhrbckzhxtpd`, region `eu-west-2`.
-- This app must never connect to, read, or write the Medersub platform's `medersend` database.
-- The only integration with the existing platform is through its public v1 HTTP API.
+## Business and data boundaries
 
-## First deployment and owner setup
-1. Deploy the repository to Vercel.
-2. Add the environment variables from `.env.example` in Vercel Project Settings. Use the connection string for the dedicated VTU-Django Supabase project only.
-3. Add `DATABASE_URL` as a GitHub Actions repository secret too, so the manual migration workflow can access the same database. Never commit credentials.
-4. In GitHub, open **Actions → Apply production database migrations → Run workflow**. This runs Django migrations against persistent Supabase PostgreSQL; it does not depend on Vercel's temporary build filesystem.
-5. Open `https://YOUR-DOMAIN/setup/` and create the first administrator. The setup route closes after a superuser exists.
-6. Sign in at `/admin/` to configure the installation.
+- Each deployed copy represents one independent VTU business.
+- That business administrator manages only their own customers, transactions, branding, settings and staff.
+- Customers register on that administrator's website. They do not need MederSub accounts or API keys.
+- The administrator configures their own MederSub v1 API key. It stays server-side and is encrypted in that installation's database.
+- The API key represents that administrator's MederSub profile and wallet. Customer purchases use the administrator's connected MederSub account; customers do not share a global MederSub login.
+- The main MederSub platform remains the source of truth for catalogue, service IDs, pricing, provider routing and purchase processing. Django must not call suppliers directly.
 
-The migration workflow is deliberately manual. Run it after deploying schema changes and before relying on features that need the new schema. It is safe to rerun because Django tracks applied migrations in the database.
+## Shared Supabase project, isolated installation schemas
+
+All installations use the single dedicated Supabase project VTU-Django (ref qtawkfzqfhrbckzhxtpd, eu-west-2). Never use the main Medersub medersend project.
+
+Each installation must be provisioned with:
+- A unique PostgreSQL schema, for example vtu_shop_abc123.
+- A unique PostgreSQL login role that owns that schema and has no elevated database privileges.
+- A DATABASE_URL using that role, not the Supabase postgres account.
+- DATABASE_SCHEMA set to that installation's schema.
+
+The Django database connection sets its PostgreSQL search_path to only the configured installation schema. Migrations and all Django tables (including auth users, sessions, and transactions) are created in that schema. The scoped role is not a member of postgres, service_role, or another privileged role. Never give a deployment the project-level postgres password or a shared administrator connection string.
+
+### Provisioning an installation (operator-only)
+
+The provision_installation management command is for the project operator, not for a customer deployment. Run it from a trusted environment using the dedicated project's postgres connection and DATABASE_SCHEMA=public:
+
+    DATABASE_URL='postgresql://postgres:...@db.qtawkfzqfhrbckzhxtpd.supabase.co:5432/postgres?sslmode=require' \
+    DATABASE_SCHEMA=public \
+    DJANGO_SECRET_KEY='...' \
+    DJANGO_DEBUG=False \
+    python manage.py provision_installation --slug shop-abc123
+
+The command creates a schema and a low-privilege login role, sets the role's default search path, and prints a tenant-only connection URL once. Deliver that URL securely to the business owner. Do not paste it into chat, commit it, or put it in frontend code. If provisioning reports that the schema or role already exists, stop and investigate instead of reusing credentials.
+
+The business owner deploys their copy to Vercel and configures:
+- DATABASE_URL: the tenant-only connection URL supplied by the operator.
+- DATABASE_SCHEMA: the exact schema name supplied by the operator.
+- DJANGO_SECRET_KEY: a new random secret for this deployment.
+- FIELD_ENCRYPTION_KEY: a new Fernet key for this deployment.
+- DJANGO_DEBUG=False.
+
+The GitHub Actions migration workflow also needs the same tenant-scoped DATABASE_URL, DATABASE_SCHEMA, and DJANGO_SECRET_KEY secrets. Never use the operator's master database URL in the customer deployment or its GitHub repository.
+
+## First administrator setup
+
+1. Deploy the repository to Vercel and configure the environment variables above.
+2. Run the repository's Actions → Apply production database migrations → Run workflow using the tenant-scoped credentials.
+3. Open https://YOUR-DOMAIN/setup/ and create the first administrator.
+4. Sign in at /admin/ to configure the business and its MederSub v1 connection.
+
+The setup route closes after a superuser exists. Public registration always creates an ordinary customer account.
 
 ## Initial administrator protection
-- The setup operation runs inside a database transaction.
-- A singleton setup-guard row is created by migration and locked with `select_for_update()` to serialize simultaneous first-admin submissions on PostgreSQL.
+
+- Setup runs inside a database transaction.
+- A singleton setup-guard row is created by migration and locked with select_for_update() to serialize simultaneous first-admin submissions on PostgreSQL.
 - The database is checked again for an existing superuser after acquiring the lock.
 - Setup creates a new first administrator; it never promotes an existing customer account.
 - Ordinary public registration always creates a non-staff, non-superuser account.
-- Once any superuser exists, setup redirects to login and cannot be used to create another initial administrator. Further staff accounts must be created by an authenticated administrator.
+- Once any superuser exists, setup redirects to login. Further staff accounts must be created by an authenticated administrator.
 
 ## Verified MederSub v1 routes
-- `GET /api/v1/services`: public live catalogue.
-- `GET /api/v1/balance`: authenticated wallet balance.
-- `POST /api/v1/airtime`, `/data`, `/validatecable`, `/subcable`, `/validatemeter`, `/payelectric`, `/education`, `/rechargepin`, `/transaction`.
 
-Service IDs must be taken from the live catalogue. Provider-prefixed IDs are not to be reconstructed by Django. Provider routing remains controlled by the main platform. Do not call suppliers directly.
+- GET /api/v1/services: public live catalogue.
+- GET /api/v1/balance: authenticated wallet balance.
+- POST /api/v1/airtime, /data, /validatecable, /subcable, /validatemeter, /payelectric, /education, /rechargepin, /transaction.
 
-## Important wallet/account behavior
-The v1 API key authenticates a specific Medersub profile. It reads and debits that profile's Medersub wallet and writes transactions against that profile. A single admin-configured key is one Medersub API account, not a separate wallet for every Django customer. Do not enable purchase submissions until customer-wallet behavior is explicitly designed.
+Service IDs must come from the live catalogue. Provider-prefixed IDs must never be reconstructed by Django. Provider routing remains controlled by the main platform.
+
+## Purchase and wallet behavior
+
+The v1 API key authenticates one MederSub profile and accesses/debits that profile's MederSub wallet. It does not create a separate MederSub wallet for each Django customer. The administrator owns the connected engine account; the Django installation owns its customer accounts and local transaction history. Do not enable purchase submissions until the customer-facing funding, balance, order and reconciliation behavior has been explicitly implemented and tested.
 
 ## Local development
-1. Create a Python virtual environment and install `requirements.txt`.
-2. Copy `.env.example` to `.env`.
-3. Set `DATABASE_URL` to the PostgreSQL connection string for the dedicated VTU-Django Supabase project.
-4. Generate a Fernet key for `FIELD_ENCRYPTION_KEY` and keep it private.
-5. Run `python manage.py migrate`.
-6. Open `/setup/` to create the first administrator.
-7. Run `python manage.py runserver`.
+
+1. Create a Python virtual environment and install requirements.txt.
+2. Copy .env.example to .env.
+3. For local SQLite development, set DJANGO_DEBUG=True and omit DATABASE_URL.
+4. For PostgreSQL development, set DATABASE_URL and an explicit DATABASE_SCHEMA.
+5. Generate a Fernet key for FIELD_ENCRYPTION_KEY and keep it private.
+6. Run python manage.py migrate, then python manage.py runserver.
+7. Open /setup/ to create the first administrator.
 
 ## API key handling
-A staff-only settings page accepts the v1 API key. It is encrypted with Fernet before being stored in this project's database. The plaintext key is never returned to a template or browser JavaScript. Back up `FIELD_ENCRYPTION_KEY`; without it the saved key cannot be decrypted.
+
+The staff-only settings page accepts the v1 API key. It is encrypted with Fernet before being stored. The plaintext key is never returned to a template or browser JavaScript. Back up each installation's FIELD_ENCRYPTION_KEY; without it, that installation's saved key cannot be decrypted.
 
 ## Current implementation status
+
 - Django project scaffold and responsive customer dashboard.
-- Dedicated Supabase project; configure its database connection through environment variables.
+- Dedicated Supabase project is active.
+- Per-installation PostgreSQL schema and restricted-role connection support.
+- Operator-only schema/role provisioning command.
 - Live public v1 service catalogue is read-only.
 - No purchase requests are sent. No supplier calls or real purchases are performed.
