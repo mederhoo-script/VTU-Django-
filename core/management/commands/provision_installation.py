@@ -1,3 +1,4 @@
+import os
 import re
 import secrets
 from urllib.parse import quote, urlsplit, urlunsplit
@@ -59,7 +60,7 @@ class Command(BaseCommand):
                     )
                 )
 
-        master_url = urlsplit(settings.DATABASES["default"].get("NAME") and __import__("os").environ.get("DATABASE_URL", ""))
+        master_url = urlsplit(os.environ.get("DATABASE_URL", ""))
         host = settings.DATABASES["default"].get("HOST")
         port = settings.DATABASES["default"].get("PORT") or "5432"
         database_name = settings.DATABASES["default"].get("NAME") or "postgres"
