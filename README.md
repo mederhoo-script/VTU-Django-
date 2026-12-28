@@ -27,14 +27,16 @@ Each installation must be provisioned with:
 - A DATABASE_URL using that role, not the Supabase postgres account.
 - DATABASE_SCHEMA set to that installation's schema.
 
-The Django database connection sets its PostgreSQL search_path to only the configured installation schema. Migrations and all Django tables (including auth users, sessions, and transactions) are created in that schema. The scoped role is not a member of postgres, service_role, or another privileged role. Never give a deployment the project-level postgres password or a shared administrator connection string.
+The restricted PostgreSQL role is configured with a role-level search_path containing only its installation schema. Django verifies the configured schema name and disables prepared statements for Supavisor transaction pooling. Migrations and all Django tables (including auth users, sessions, and transactions) are created in that schema. The scoped role is not a member of postgres, service_role, or another privileged role. Never give a deployment the project-level postgres password or a shared administrator connection string.
 
 ### Provisioning an installation (operator-only)
 
 The provision_installation management command is for the project operator, not for a customer deployment. Run it from a trusted environment using the dedicated project's postgres connection and DATABASE_SCHEMA=public:
 
-    DATABASE_URL='postgresql://postgres:...@db.qtawkfzqfhrbckzhxtpd.supabase.co:5432/postgres?sslmode=require' \
+    DATABASE_URL='postgresql://postgres.qtawkfzqfhrbckzhxtpd:...@YOUR-POOLER-HOST:5432/postgres?sslmode=require' \
     DATABASE_SCHEMA=public \
+    SUPABASE_POOLER_HOST='YOUR-POOLER-HOST' \
+    SUPABASE_PROJECT_REF='qtawkfzqfhrbckzhxtpd' \
     DJANGO_SECRET_KEY='...' \
     DJANGO_DEBUG=False \
     python manage.py provision_installation --slug shop-abc123
@@ -48,7 +50,7 @@ The provisioning command also generates a fresh Django secret and Fernet encrypt
 - FIELD_ENCRYPTION_KEY: a new Fernet key for this deployment.
 - DJANGO_DEBUG=False.
 
-The operator must set SUPABASE_POOLER_HOST to the exact shared-pooler hostname shown in the Supabase Connect dialog and SUPABASE_PROJECT_REF to qtawkfzqfhrbckzhxtpd on the central operator deployment. Do not guess the pooler hostname from the region; Supabase assigns the hostname.
+The central operator deployment must use the shared session-pooler URL from Supabase Connect (port 5432), set DATABASE_SCHEMA=public, SUPABASE_POOLER_HOST to the exact shared-pooler hostname, SUPABASE_PROJECT_REF to qtawkfzqfhrbckzhxtpd, and PROVISIONING_ENABLED=True. Do not guess the pooler hostname from the region; Supabase assigns it. Keep the operator's postgres password only in the central operator deployment.
 
 The GitHub Actions migration workflow also needs the same tenant-scoped DATABASE_URL, DATABASE_SCHEMA, and DJANGO_SECRET_KEY secrets. Never use the operator's master database URL in the customer deployment or its GitHub repository.
 
