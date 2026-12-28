@@ -67,3 +67,20 @@ class InstallationProvisioningTests(TestCase):
         from django.core.management.base import CommandError
         with self.assertRaises(CommandError):
             call_command("provision_installation", slug="../public")
+
+
+class OperatorProvisioningPageTests(TestCase):
+    @override_settings(PROVISIONING_ENABLED=False)
+    def test_operator_provisioning_page_is_disabled_by_default(self):
+        User = get_user_model()
+        operator = User.objects.create_superuser(
+            username="operator", email="operator@example.com", password="StrongPass!9274"
+        )
+        self.client.force_login(operator)
+        response = self.client.get("/operator/installations/")
+        self.assertEqual(response.status_code, 404)
+
+    def test_operator_provisioning_page_requires_login(self):
+        response = self.client.get("/operator/installations/")
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse("login"), response.url)
