@@ -2,7 +2,7 @@ import os
 import re
 import secrets
 from cryptography.fernet import Fernet
-from urllib.parse import quote, urlsplit, urlunsplit
+from urllib.parse import quote, urlunsplit
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
@@ -33,7 +33,7 @@ class Command(BaseCommand):
         field_encryption_key = Fernet.generate_key().decode()
         pooler_host = os.environ.get("SUPABASE_POOLER_HOST", "").strip()
         project_ref = os.environ.get("SUPABASE_PROJECT_REF", "").strip()
-        if not pooler_host or not project_ref:
+        if not pooler_host.endswith(".pooler.supabase.com") or not re.fullmatch(r"[a-z0-9]{20}", project_ref):
             raise CommandError(
                 "Set SUPABASE_POOLER_HOST and SUPABASE_PROJECT_REF from the Supabase Connect dialog "
                 "before provisioning Vercel installations."
@@ -71,7 +71,8 @@ class Command(BaseCommand):
                 )
 
         tenant_username = f"{role_name}.{project_ref}"
-        tenant_netloc = f"{quote(tenant_username, safe='.')}: {quote(password, safe='')}@{pooler_host}:6543".replace(": ", ":")
+        database_name = settings.DATABASES["default"].get("NAME") or "postgres"
+        tenant_netloc = f"{quote(tenant_username, safe='.')}:{quote(password, safe='')}@{pooler_host}:6543"
         tenant_url = urlunsplit(("postgresql", tenant_netloc, f"/{quote(database_name)}", "sslmode=require", ""))
 
 
