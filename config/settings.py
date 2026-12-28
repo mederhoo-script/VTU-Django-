@@ -24,7 +24,11 @@ STATIC_URL="static/"
 STATIC_ROOT=BASE_DIR/"staticfiles"
 STATICFILES_DIRS=[BASE_DIR/"static"] if (BASE_DIR/"static").exists() else []
 STORAGES={"default":{"BACKEND":"django.core.files.storage.FileSystemStorage"},"staticfiles":{"BACKEND":"whitenoise.storage.CompressedManifestStaticFilesStorage"}}
-DEFAULT_AUTO_FIELD="django.db.models.BigAutoField"\nCSRF_TRUSTED_ORIGINS=[x.strip() for x in os.getenv("CSRF_TRUSTED_ORIGINS","https://*.vercel.app").split(",") if x.strip()]\nSECURE_PROXY_SSL_HEADER=("HTTP_X_FORWARDED_PROTO","https")\nSESSION_COOKIE_SECURE=not DEBUG\nCSRF_COOKIE_SECURE=not DEBUG
+DEFAULT_AUTO_FIELD="django.db.models.BigAutoField"
+CSRF_TRUSTED_ORIGINS=[x.strip() for x in os.getenv("CSRF_TRUSTED_ORIGINS","https://*.vercel.app").split(",") if x.strip()]
+SECURE_PROXY_SSL_HEADER=("HTTP_X_FORWARDED_PROTO","https")
+SESSION_COOKIE_SECURE=not DEBUG
+CSRF_COOKIE_SECURE=not DEBUG
 LOGIN_URL="login"
 LOGIN_REDIRECT_URL="dashboard"
 LOGOUT_REDIRECT_URL="login"
