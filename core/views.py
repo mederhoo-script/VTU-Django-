@@ -61,6 +61,8 @@ def register(request):
 
 @login_required
 def dashboard(request):
+    if request.user.is_staff and not BusinessProfile.objects.exists():
+        return redirect("owner_setup")
     qs = Transaction.objects.filter(user=request.user)
     return render(request, "core/dashboard.html", {"total_transactions": qs.count(), "successful_transactions": qs.filter(status="success").count(), "pending_transactions": qs.filter(status="pending").count(), "recent_transactions": qs[:6]})
 
