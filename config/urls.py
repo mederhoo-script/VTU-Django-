@@ -5,6 +5,7 @@ from core import views
 
 urlpatterns = [
     path("setup/", views.initial_setup, name="initial_setup"),
+    path("operator/installations/", views.installation_provisioning, name="installation_provisioning"),
     path("admin/", admin.site.urls),
     path("accounts/login/", auth_views.LoginView.as_view(template_name="registration/login.html"), name="login"),
     path("accounts/register/", views.register, name="register"),
