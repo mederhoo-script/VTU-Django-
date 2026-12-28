@@ -29,6 +29,26 @@ class PlatformConfiguration(models.Model):
         return self.name
 
 
+class BusinessProfile(models.Model):
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
+    business_name = models.CharField(max_length=80, default="My VTU Business")
+    tagline = models.CharField(max_length=160, default="Fast, reliable airtime and data")
+    logo_url = models.URLField(blank=True)
+    support_phone = models.CharField(max_length=24, blank=True)
+    support_whatsapp = models.CharField(max_length=24, blank=True)
+    support_email = models.EmailField(blank=True)
+    primary_color = models.CharField(max_length=7, default="#f20b70")
+    secondary_color = models.CharField(max_length=7, default="#4169e1")
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Business branding"
+        verbose_name_plural = "Business branding"
+
+    def __str__(self):
+        return self.business_name
+
+
 class Transaction(models.Model):
     class Status(models.TextChoices):
         PENDING = "pending", "Pending"
