@@ -2,6 +2,21 @@
 
 A white-label VTU business application powered by the existing MederSub v1 API. Each deployment is operated by one independent business administrator, who manages their own customers. MederSub remains the transaction engine; it is not the customer-management dashboard for these businesses.
 
+## One-time operator control plane
+
+Before sharing the template, the platform owner deploys the original repository as a private operator project in Vercel. This is the only deployment that receives the Supabase project's privileged postgres connection. Do not share this operator deployment or its environment variables with business owners.
+
+Set these operator-project variables:
+- DATABASE_URL: the Supabase shared session-pooler URL for postgres (port 5432).
+- DATABASE_MIGRATION_URL: the same postgres session-pooler URL.
+- DATABASE_SCHEMA=public.
+- DJANGO_SECRET_KEY and FIELD_ENCRYPTION_KEY: private secrets for this operator deployment.
+- SUPABASE_POOLER_HOST: the exact shared-pooler hostname copied from Supabase Connect.
+- SUPABASE_PROJECT_REF=qtawkfzqfhrbckzhxtpd.
+- PROVISIONING_ENABLED=True and DJANGO_DEBUG=False.
+
+Deploy the operator project, open /setup/ once to create the platform owner's administrator account, then use /operator/installations/ to provision each business. The operator page returns that business's restricted database URLs and fresh application secrets once. Give those values only to that business owner. Customer deployments must use their own schema credentials and PROVISIONING_ENABLED=False.
+
 ## Deploy from your phone
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmederhoo-script%2FVTU-Django-&env=DATABASE_URL&env=DATABASE_MIGRATION_URL&env=DATABASE_SCHEMA&env=DJANGO_SECRET_KEY&env=FIELD_ENCRYPTION_KEY)
