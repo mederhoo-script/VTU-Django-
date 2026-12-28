@@ -49,7 +49,7 @@ The GitHub Actions migration workflow also needs the same tenant-scoped DATABASE
 1. Deploy the repository to Vercel and configure the environment variables above.
 2. Run the repository's Actions → Apply production database migrations → Run workflow using the tenant-scoped credentials.
 3. Open https://YOUR-DOMAIN/setup/ and create the first administrator.
-4. Sign in at /admin/ to configure the business and its MederSub v1 connection.
+4. Sign in and complete the guided setup at /owner/setup/ to set the business name, logo, colours, support contacts and MederSub v1 API key. You can also open /admin/ to manage customers and inspect transaction records.
 
 The setup route closes after a superuser exists. Public registration always creates an ordinary customer account.
 
@@ -94,5 +94,6 @@ The staff-only settings page accepts the v1 API key. It is encrypted with Fernet
 - Dedicated Supabase project is active.
 - Per-installation PostgreSQL schema and restricted-role connection support.
 - Operator-only schema/role provisioning command.
+- Per-installation business branding, support contacts and owner setup wizard.
 - Live public v1 service catalogue is read-only.
 - No purchase requests are sent. No supplier calls or real purchases are performed.
