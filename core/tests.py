@@ -59,3 +59,11 @@ class AuthenticationFlowTests(TestCase):
     def test_setup_guard_row_exists(self):
         from .models import SetupGuard
         self.assertTrue(SetupGuard.objects.filter(pk=1).exists())
+
+
+class InstallationProvisioningTests(TestCase):
+    def test_invalid_installation_slug_is_rejected_before_database_access(self):
+        from django.core.management import call_command
+        from django.core.management.base import CommandError
+        with self.assertRaises(CommandError):
+            call_command("provision_installation", slug="../public")
