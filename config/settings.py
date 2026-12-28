@@ -65,3 +65,5 @@ LOGIN_REDIRECT_URL = "dashboard"
 LOGOUT_REDIRECT_URL = "login"
 MEDERSUB_V1_BASE_URL = os.getenv("MEDERSUB_V1_BASE_URL", "https://medersub.vercel.app/api/v1").rstrip("/")
 FIELD_ENCRYPTION_KEY = os.getenv("FIELD_ENCRYPTION_KEY", "")
+
+PROVISIONING_ENABLED = os.getenv("PROVISIONING_ENABLED", "False").lower() == "true"
