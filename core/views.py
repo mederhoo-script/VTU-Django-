@@ -46,6 +46,8 @@ def initial_setup(request):
 
 
 def register(request):
+    if settings.PROVISIONING_ENABLED:
+        raise Http404
     if request.user.is_authenticated:
         return redirect("dashboard")
     form = UserCreationForm(request.POST or None)
