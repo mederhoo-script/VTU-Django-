@@ -3,13 +3,22 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect,render
 from .models import Transaction,PlatformConfiguration
 from .crypto import encrypt_secret
+from .medersub import get_public_catalog,MederSubAPIError
 @login_required
 def dashboard(request):
     qs=Transaction.objects.filter(user=request.user)
     return render(request,"core/dashboard.html",{"total_transactions":qs.count(),"successful_transactions":qs.filter(status="success").count(),"pending_transactions":qs.filter(status="pending").count(),"recent_transactions":qs[:6]})
 @login_required
 def services(request):
-    return render(request,"core/services.html",{"api_configured":PlatformConfiguration.objects.filter(is_active=True,encrypted_api_key__gt="").exists()})
+    catalog=None
+    error=None
+    try:
+        payload=get_public_catalog()
+        catalog=payload.get("data",{})
+    except MederSubAPIError as exc:
+        error=str(exc)
+    counts={key:len(catalog.get(key,[])) for key in ("airtime","dataPlans","cablePlans","electricity","education","rechargePinPlans")} if catalog else {}
+    return render(request,"core/services.html",{"catalog":catalog,"catalog_counts":counts,"catalog_error":error,"data_plans":(catalog or {}).get("dataPlans",[])[:18]})
 @login_required
 def transactions(request):
     return render(request,"core/transactions.html",{"transactions":Transaction.objects.filter(user=request.user)})
