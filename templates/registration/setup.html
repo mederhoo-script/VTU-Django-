@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Initial setup{% endblock %}
+{% block auth_content %}
+<main class="auth-wrap">
+  <section class="auth-card">
+    <a class="brand" href="/"><span class="logo">M</span><span><b>Meder</b><strong>Sub</strong><small>VTU PLATFORM</small></span></a>
+    <small class="eyebrow">ONE-TIME OWNER SETUP</small>
+    <h1>Create your administrator</h1>
+    <p class="muted">Create the owner account for this installation. This page closes automatically after the first administrator is created.</p>
+    {% if messages %}{% for message in messages %}<p class="message {{ message.tags }}">{{ message }}</p>{% endfor %}{% endif %}
+    <form method="post">{% csrf_token %}
+      {{ form.as_p }}
+      <button class="btn primary full" type="submit">Create administrator <span>→</span></button>
+    </form>
+    <p class="auth-switch">Already set up? <a href="{% url 'login' %}">Sign in</a></p>
+  </section>
+</main>
+{% endblock %}
