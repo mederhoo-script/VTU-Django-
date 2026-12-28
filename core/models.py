@@ -1,0 +1,29 @@
+from django.conf import settings
+from django.db import models
+class PlatformConfiguration(models.Model):
+    name=models.CharField(max_length=80,default="MederSub v1")
+    encrypted_api_key=models.TextField(blank=True)
+    api_base_url=models.URLField(default="https://medersub.vercel.app/api/v1")
+    is_active=models.BooleanField(default=True)
+    updated_at=models.DateTimeField(auto_now=True)
+    class Meta:
+        verbose_name="MederSub v1 connection"
+        verbose_name_plural="MederSub v1 connection"
+    def __str__(self): return self.name
+class Transaction(models.Model):
+    class Status(models.TextChoices):
+        PENDING="pending","Pending"
+        SUCCESS="success","Successful"
+        FAILED="failed","Failed"
+    user=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.CASCADE,related_name="vtu_transactions")
+    reference=models.CharField(max_length=120,unique=True)
+    service=models.CharField(max_length=40)
+    description=models.CharField(max_length=180,blank=True)
+    amount=models.DecimalField(max_digits=12,decimal_places=2)
+    status=models.CharField(max_length=12,choices=Status.choices,default=Status.PENDING)
+    provider_reference=models.CharField(max_length=120,blank=True)
+    response_data=models.JSONField(default=dict,blank=True)
+    created_at=models.DateTimeField(auto_now_add=True)
+    updated_at=models.DateTimeField(auto_now=True)
+    class Meta: ordering=["-created_at"]
+    def __str__(self): return f"{self.reference} · {self.status}"
