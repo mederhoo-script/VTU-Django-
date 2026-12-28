@@ -61,3 +61,5 @@
 .api-notice-card p{font-size:10px;line-height:1.65;color:#6f83a5;margin:5px 0 0}
 @media(max-width:900px){.api-settings-layout{grid-template-columns:1fr}.api-status-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){.api-intro{padding:19px;border-radius:15px}.api-intro h2{font-size:20px}.api-brand-mark{width:45px;height:45px;flex-basis:45px}.api-status-grid{grid-template-columns:1fr;gap:9px}.api-status-card{padding:13px}.api-settings-layout{gap:12px}.api-card{padding:17px}.api-card-heading{flex-wrap:wrap}.api-form-actions{align-items:flex-start;flex-direction:column}.api-save-button{width:100%;justify-content:center}.api-save-note{align-self:center}}
+
+.admin-nav-caption{margin-top:22px;padding-top:17px;border-top:1px solid var(--line)}.admin-nav a{background:#f7f9ff}.admin-nav a.active{background:#eff6ff;color:#2563eb}
