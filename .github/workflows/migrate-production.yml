@@ -17,12 +17,17 @@ jobs:
           cache: "pip"
       - name: Install dependencies
         run: pip install -r requirements.txt
-      - name: Validate database secret
+      - name: Validate production secrets
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DJANGO_SECRET_KEY: ${{ secrets.DJANGO_SECRET_KEY }}
         run: |
           if [ -z "$DATABASE_URL" ]; then
             echo "::error::Add DATABASE_URL to this repository's Actions secrets before running migrations."
+            exit 1
+          fi
+          if [ -z "$DJANGO_SECRET_KEY" ]; then
+            echo "::error::Add DJANGO_SECRET_KEY to this repository's Actions secrets before running migrations."
             exit 1
           fi
       - name: Apply migrations to the dedicated VTU-Django database
