@@ -1,22 +1,61 @@
 from cryptography.fernet import Fernet
+from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from .crypto import encrypt_secret, decrypt_secret
 
+
 class SecretEncryptionTests(TestCase):
     @override_settings(FIELD_ENCRYPTION_KEY=Fernet.generate_key().decode())
     def test_api_key_round_trip(self):
-        key="ms_live_test_credential_never_store_plaintext"
-        encrypted=encrypt_secret(key)
-        self.assertNotEqual(encrypted,key)
-        self.assertEqual(decrypt_secret(encrypted),key)
+        key = "ms_live_test_credential_never_store_plaintext"
+        encrypted = encrypt_secret(key)
+        self.assertNotEqual(encrypted, key)
+        self.assertEqual(decrypt_secret(encrypted), key)
+
 
 class AuthenticationFlowTests(TestCase):
     def test_dashboard_requires_login(self):
-        response=self.client.get(reverse("dashboard"))
-        self.assertEqual(response.status_code,302)
-        self.assertIn(reverse("login"),response.url)
+        response = self.client.get(reverse("dashboard"))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse("login"), response.url)
 
     def test_register_page_loads(self):
-        response=self.client.get(reverse("register"))
-        self.assertEqual(response.status_code,200)
+        response = self.client.get(reverse("register"))
+        self.assertEqual(response.status_code, 200)
+
+    def test_public_registration_never_creates_staff_or_superuser(self):
+        response = self.client.post(reverse("register"), {
+            "username": "ordinary-customer",
+            "password1": "StrongPass!9274",
+            "password2": "StrongPass!9274",
+        })
+        self.assertEqual(response.status_code, 302)
+        user = get_user_model().objects.get(username="ordinary-customer")
+        self.assertFalse(user.is_staff)
+        self.assertFalse(user.is_superuser)
+
+    def test_first_admin_setup_creates_superuser(self):
+        response = self.client.post(reverse("initial_setup"), {
+            "username": "platform-owner",
+            "email": "owner@example.com",
+            "password1": "StrongPass!9274",
+            "password2": "StrongPass!9274",
+        })
+        self.assertEqual(response.status_code, 302)
+        owner = get_user_model().objects.get(username="platform-owner")
+        self.assertTrue(owner.is_staff)
+        self.assertTrue(owner.is_superuser)
+        self.assertEqual(response.url, reverse("admin:index"))
+
+    def test_setup_is_disabled_after_superuser_exists(self):
+        User = get_user_model()
+        User.objects.create_superuser(username="existing-owner", email="owner@example.com", password="StrongPass!9274")
+        response = self.client.get(reverse("initial_setup"))
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse("login"))
+        self.assertEqual(User.objects.filter(is_superuser=True).count(), 1)
+
+    def test_setup_guard_row_exists(self):
+        from .models import SetupGuard
+        self.assertTrue(SetupGuard.objects.filter(pk=1).exists())
