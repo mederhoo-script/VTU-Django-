@@ -4,9 +4,9 @@ A white-label VTU business application powered by the existing MederSub v1 API. 
 
 ## Deploy from your phone
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmederhoo-script%2FVTU-Django-)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmederhoo-script%2FVTU-Django-&env=DATABASE_URL&env=DATABASE_MIGRATION_URL&env=DATABASE_SCHEMA&env=DJANGO_SECRET_KEY&env=FIELD_ENCRYPTION_KEY)
 
-Each business owner deploys a separate copy of this repository. The operator first provisions that installation and securely provides its one-time environment values. During Vercel import, create a new GitHub repository for the copy, add the provided environment variables, and deploy. After deployment, run the GitHub Actions migration workflow in that copied repository, then open /setup/ to create the business administrator.
+Each business owner deploys a separate copy of this repository. The operator first provisions that installation and securely provides its one-time environment values. During Vercel import, create a new GitHub repository for the copy, enter the provided environment variables, and deploy. The Vercel build automatically applies database migrations using the session-pooler URL. When deployment succeeds, open /setup/ to create the business administrator.
 
 ## Business and data boundaries
 
@@ -24,7 +24,8 @@ All installations use the single dedicated Supabase project VTU-Django (ref qtaw
 Each installation must be provisioned with:
 - A unique PostgreSQL schema, for example vtu_shop_abc123.
 - A unique PostgreSQL login role that owns that schema and has no elevated database privileges.
-- A DATABASE_URL using that role, not the Supabase postgres account.
+- A DATABASE_URL using that role through the transaction pooler (port 6543) for Vercel runtime.
+- A DATABASE_MIGRATION_URL using the same role through the session pooler (port 5432) for build-time migrations.
 - DATABASE_SCHEMA set to that installation's schema.
 
 The restricted PostgreSQL role is configured with a role-level search_path containing only its installation schema. Django checks current_schema() on each new PostgreSQL connection against DATABASE_SCHEMA and disables prepared statements for Supavisor transaction pooling. Migrations and all Django tables (including auth users, sessions, and transactions) are created in that schema. The scoped role is not a member of postgres, service_role, or another privileged role. Never give a deployment the project-level postgres password or a shared administrator connection string.
@@ -44,7 +45,8 @@ The provision_installation management command is for the project operator, not f
 The command creates a schema and a low-privilege login role, sets the role's default search path, and prints a tenant-only connection URL once. The trusted operator can also enable the superuser-only phone-friendly page at /operator/installations/ by setting PROVISIONING_ENABLED=True on the central operator deployment. That central deployment must use the dedicated project's postgres database connection and DATABASE_SCHEMA=public. Keep its master database URL server-side and never put it on customer deployments. The page returns a tenant URL once and disables browser caching. Deliver that URL securely to the business owner. Do not paste it into chat, commit it, or put it in frontend code. If provisioning reports that the schema or role already exists, stop and investigate instead of reusing credentials.
 
 The provisioning command also generates a fresh Django secret and Fernet encryption key for each installation. The business owner deploys their copy to Vercel and copies the one-time output into the project environment variables:
-- DATABASE_URL: the tenant-only connection URL supplied by the operator.
+- DATABASE_URL: the tenant-only transaction-pooler URL for runtime.
+- DATABASE_MIGRATION_URL: the tenant-only session-pooler URL for automatic build-time migrations.
 - DATABASE_SCHEMA: the exact schema name supplied by the operator.
 - DJANGO_SECRET_KEY: a new random secret for this deployment.
 - FIELD_ENCRYPTION_KEY: a new Fernet key for this deployment.
@@ -52,14 +54,15 @@ The provisioning command also generates a fresh Django secret and Fernet encrypt
 
 The central operator deployment must use the shared session-pooler URL from Supabase Connect (port 5432), set DATABASE_SCHEMA=public, SUPABASE_POOLER_HOST to the exact shared-pooler hostname, SUPABASE_PROJECT_REF to qtawkfzqfhrbckzhxtpd, and PROVISIONING_ENABLED=True. Do not guess the pooler hostname from the region; Supabase assigns it. Keep the operator's postgres password only in the central operator deployment.
 
-The GitHub Actions migration workflow also needs the same tenant-scoped DATABASE_URL, DATABASE_SCHEMA, and DJANGO_SECRET_KEY secrets. Never use the operator's master database URL in the customer deployment or its GitHub repository.
+The GitHub Actions migration workflow remains available as a manual fallback; if used, set its DATABASE_URL secret to the tenant's session-pooler URL. The normal Vercel deployment does not require configuring GitHub Actions secrets. Never use the operator's master database URL in a customer deployment.
 
 ## First administrator setup
 
-1. Tap the Deploy to Vercel link at the top of this repository README, sign in to GitHub and Vercel, and import your own copy of the repository. Use the one-time environment values supplied by the operator before the first deployment.
-2. Run the repository's Actions → Apply production database migrations → Run workflow using the tenant-scoped credentials.
-3. Open https://YOUR-DOMAIN/setup/ and create the first administrator.
-4. Sign in and complete the guided setup at /owner/setup/ to set the business name, logo, colours, support contacts and MederSub v1 API key. You can also open /admin/ to manage customers and inspect transaction records.
+1. Tap Deploy to Vercel, sign in to GitHub and Vercel, and import your own repository copy.
+2. Enter the five values supplied by the operator: DATABASE_URL, DATABASE_MIGRATION_URL, DATABASE_SCHEMA, DJANGO_SECRET_KEY and FIELD_ENCRYPTION_KEY.
+3. Deploy. Vercel automatically runs the database migrations during the build.
+4. Open https://YOUR-DOMAIN/setup/ and create the first administrator.
+5. Sign in and complete /owner/setup/ to set the business name, logo, colours, support contacts and MederSub v1 API key. Use /admin/ to manage customers and inspect transaction records.
 
 The setup route closes after a superuser exists. Public registration always creates an ordinary customer account.
 
