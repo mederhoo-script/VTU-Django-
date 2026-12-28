@@ -17,22 +17,28 @@ jobs:
           cache: "pip"
       - name: Install dependencies
         run: pip install -r requirements.txt
-      - name: Validate production secrets
+      - name: Validate tenant database secrets
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABASE_SCHEMA: ${{ secrets.DATABASE_SCHEMA }}
           DJANGO_SECRET_KEY: ${{ secrets.DJANGO_SECRET_KEY }}
         run: |
           if [ -z "$DATABASE_URL" ]; then
-            echo "::error::Add DATABASE_URL to this repository's Actions secrets before running migrations."
+            echo "::error::Add the tenant-scoped DATABASE_URL to this repository's Actions secrets."
+            exit 1
+          fi
+          if [ -z "$DATABASE_SCHEMA" ]; then
+            echo "::error::Add DATABASE_SCHEMA for this installation to this repository's Actions secrets."
             exit 1
           fi
           if [ -z "$DJANGO_SECRET_KEY" ]; then
-            echo "::error::Add DJANGO_SECRET_KEY to this repository's Actions secrets before running migrations."
+            echo "::error::Add DJANGO_SECRET_KEY to this repository's Actions secrets."
             exit 1
           fi
-      - name: Apply migrations to the dedicated VTU-Django database
+      - name: Apply migrations inside this installation's schema
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABASE_SCHEMA: ${{ secrets.DATABASE_SCHEMA }}
           DJANGO_SECRET_KEY: ${{ secrets.DJANGO_SECRET_KEY }}
           DJANGO_DEBUG: "False"
         run: python manage.py migrate --noinput
