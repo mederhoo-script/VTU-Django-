@@ -1,1 +1,81 @@
-{% extends "base.html" %}{% block title %}API connection{% endblock %}{% block page_title %}API connection{% endblock %}{% block content %}<section class="panel settings"><small class="eyebrow">PLATFORM INTEGRATION</small><h3>Connect to MederSub v1</h3><p class="muted">This is the API credential for the separate VTU-Django application. The key is encrypted before storage and is only used by the Django server.</p><form method="post">{% csrf_token %}<label>API base URL<input name="api_base_url" type="url" value="{{ config.api_base_url|default:'https://medersub.vercel.app/api/v1' }}" required></label><label>V1 API key<input name="api_key" type="password" autocomplete="new-password" placeholder="{% if config %}Saved securely · enter a new key to rotate{% else %}Paste your v1 API key{% endif %}"></label><button class="btn primary" type="submit">Save connection →</button></form>{% if config %}<div class="saved"><i></i> Connection settings saved <small>Updated {{ config.updated_at|date:"M j, Y H:i" }}</small></div>{% endif %}</section>{% endblock %}
+{% extends "base.html" %}
+{% block title %}API setup{% endblock %}
+{% block page_title %}API setup{% endblock %}
+{% block content %}
+<section class="api-intro">
+  <div>
+    <span class="api-kicker"><span class="api-kicker-dot"></span> INTEGRATIONS</span>
+    <h2>Connect your platform</h2>
+    <p>Manage the MederSub service connection used to power airtime, data and other VTU services.</p>
+  </div>
+  <div class="api-brand-mark" aria-hidden="true">M</div>
+</section>
+
+<section class="api-status-grid">
+  <article class="api-status-card">
+    <span class="api-status-icon api-icon-blue">↗</span>
+    <div><small>API PROVIDER</small><strong>MederSub v1</strong><span>Service integration</span></div>
+  </article>
+  <article class="api-status-card">
+    <span class="api-status-icon api-icon-green">✓</span>
+    <div><small>CONFIGURATION</small><strong>{% if config and config.encrypted_api_key and config.is_active %}Configured{% else %}Not connected{% endif %}</strong><span>{% if config and config.encrypted_api_key and config.is_active %}Credentials saved securely{% else %}Add your API key to get started{% endif %}</span></div>
+  </article>
+  <article class="api-status-card">
+    <span class="api-status-icon api-icon-purple">⌁</span>
+    <div><small>ACCESS</small><strong>Server-side</strong><span>Your key is never exposed to customers</span></div>
+  </article>
+</section>
+
+<div class="api-settings-layout">
+  <section class="api-card">
+    <div class="api-card-heading">
+      <div>
+        <span class="api-section-label">CONNECTION DETAILS</span>
+        <h3>MederSub API credentials</h3>
+        <p>Use the API key generated from the MederSub account that will fund purchases for this business.</p>
+      </div>
+      <span class="api-provider-pill"><span></span> MederSub</span>
+    </div>
+
+    <form method="post" class="api-form">
+      {% csrf_token %}
+      <label for="api-base-url">API base URL</label>
+      <div class="api-input-wrap">
+        <span class="api-input-icon">⌁</span>
+        <input id="api-base-url" name="api_base_url" type="url" value="{{ config.api_base_url|default:'https://medersub.vercel.app/api/v1' }}" placeholder="https://medersub.vercel.app/api/v1" required>
+      </div>
+      <small class="api-help">The official MederSub v1 API endpoint.</small>
+
+      <label for="api-key">Secret API key</label>
+      <div class="api-input-wrap">
+        <span class="api-input-icon">▣</span>
+        <input id="api-key" name="api_key" type="password" autocomplete="new-password" spellcheck="false" placeholder="{% if config and config.encrypted_api_key %}Saved securely · enter a new key to replace it{% else %}Enter your MederSub v1 key{% endif %}">
+      </div>
+      <small class="api-help">{% if config and config.encrypted_api_key %}A key is already stored. Leave this field empty to keep the existing key.{% else %}Your key should begin with ms_live_. It is encrypted before being stored.{% endif %}</small>
+
+      <div class="api-form-actions">
+        <button class="api-save-button" type="submit">Save API settings <span>→</span></button>
+        <span class="api-save-note">Changes apply to this installation only.</span>
+      </div>
+    </form>
+
+    {% if config and config.encrypted_api_key %}
+    <div class="api-saved-state"><span class="api-saved-check">✓</span><div><strong>API credentials saved</strong><small>Last updated {{ config.updated_at|date:"M j, Y · H:i" }}. The secret is encrypted and cannot be viewed here.</small></div></div>
+    {% endif %}
+  </section>
+
+  <aside class="api-side-column">
+    <section class="api-card api-security-card">
+      <span class="api-section-label">SECURITY</span>
+      <h3>Your API key stays private</h3>
+      <div class="api-security-row"><span>✓</span><p><strong>Encrypted storage</strong><small>The key is encrypted before it reaches the database.</small></p></div>
+      <div class="api-security-row"><span>✓</span><p><strong>Server-side requests</strong><small>Customers never receive or see your secret key.</small></p></div>
+      <div class="api-security-row"><span>✓</span><p><strong>Installation isolation</strong><small>This connection belongs only to this business installation.</small></p></div>
+    </section>
+    <section class="api-notice-card">
+      <span class="api-notice-icon">i</span>
+      <div><strong>Before you continue</strong><p>The API key uses the business owner's MederSub wallet. Your customers' balances and funding remain separate from that wallet.</p></div>
+    </section>
+  </aside>
+</div>
+{% endblock %}
