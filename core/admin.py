@@ -1,10 +1,18 @@
 from django import forms
+from django.conf import settings
 from django.contrib import admin
 from django.core.exceptions import ValidationError
 from .crypto import encrypt_secret
 from .models import PlatformConfiguration,Transaction
 class PlatformConfigurationForm(forms.ModelForm):
     api_key=forms.CharField(required=False,strip=True,widget=forms.PasswordInput(render_value=False),help_text="Paste the MederSub v1 API key. It is encrypted before saving and never displayed again.")
+    def clean_api_key(self):
+        key=self.cleaned_data.get("api_key","")
+        if key and not key.startswith("ms_live_"):
+            raise ValidationError("MederSub v1 API keys must begin with ms_live_.")
+        if key and not settings.FIELD_ENCRYPTION_KEY:
+            raise ValidationError("Set FIELD_ENCRYPTION_KEY in the server environment before saving API credentials.")
+        return key
     class Meta:
         model=PlatformConfiguration
         fields=("name","api_base_url","is_active")
