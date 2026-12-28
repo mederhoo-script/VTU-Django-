@@ -33,7 +33,7 @@ The provision_installation management command is for the project operator, not f
     DJANGO_DEBUG=False \
     python manage.py provision_installation --slug shop-abc123
 
-The command creates a schema and a low-privilege login role, sets the role's default search path, and prints a tenant-only connection URL once. Deliver that URL securely to the business owner. Do not paste it into chat, commit it, or put it in frontend code. If provisioning reports that the schema or role already exists, stop and investigate instead of reusing credentials.
+The command creates a schema and a low-privilege login role, sets the role's default search path, and prints a tenant-only connection URL once. The trusted operator can also enable the superuser-only phone-friendly page at /operator/installations/ by setting PROVISIONING_ENABLED=True on the central operator deployment. That central deployment must use the dedicated project's postgres database connection and DATABASE_SCHEMA=public. Keep its master database URL server-side and never put it on customer deployments. The page returns a tenant URL once and disables browser caching. Deliver that URL securely to the business owner. Do not paste it into chat, commit it, or put it in frontend code. If provisioning reports that the schema or role already exists, stop and investigate instead of reusing credentials.
 
 The business owner deploys their copy to Vercel and configures:
 - DATABASE_URL: the tenant-only connection URL supplied by the operator.
