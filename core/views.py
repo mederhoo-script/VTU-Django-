@@ -1,10 +1,13 @@
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model, login
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.forms import UserCreationForm
 from django.db import transaction
 from django.shortcuts import redirect, render
+from django.http import Http404
+from django.core.management import call_command, CommandError
+from io import StringIO
 from .models import SetupGuard, Transaction, PlatformConfiguration
 from .crypto import encrypt_secret
 from .medersub import get_public_catalog, MederSubAPIError
@@ -102,3 +105,29 @@ def api_settings(request):
             messages.success(request, "MederSub v1 connection saved.")
             return redirect("api_settings")
     return render(request, "core/api_settings.html", {"config": config})
+
+
+@login_required
+@user_passes_test(lambda user: user.is_superuser)
+def installation_provisioning(request):
+    if not settings.PROVISIONING_ENABLED:
+        raise Http404
+
+    credentials = None
+    error = None
+    if request.method == "POST":
+        slug = request.POST.get("slug", "").strip()
+        stream = StringIO()
+        try:
+            call_command("provision_installation", slug=slug, stdout=stream)
+            credentials = stream.getvalue()
+        except CommandError as exc:
+            error = str(exc)
+
+    response = render(request, "core/installation_provisioning.html", {
+        "credentials": credentials,
+        "provisioning_error": error,
+    })
+    response["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    response["Pragma"] = "no-cache"
+    return response
