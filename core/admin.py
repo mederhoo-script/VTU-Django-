@@ -3,7 +3,7 @@ from django.conf import settings
 from django.contrib import admin
 from django.core.exceptions import ValidationError
 from .crypto import encrypt_secret
-from .models import PlatformConfiguration,Transaction
+from .models import PlatformConfiguration, Transaction, BusinessProfile
 class PlatformConfigurationForm(forms.ModelForm):
     api_key=forms.CharField(required=False,strip=True,widget=forms.PasswordInput(render_value=False),help_text="Paste the MederSub v1 API key. It is encrypted before saving and never displayed again.")
     def clean_api_key(self):
@@ -42,3 +42,16 @@ class TransactionAdmin(admin.ModelAdmin):
     def has_add_permission(self,request): return False
     def has_change_permission(self,request,obj=None): return False
     def has_delete_permission(self,request,obj=None): return False
+
+
+@admin.register(BusinessProfile)
+class BusinessProfileAdmin(admin.ModelAdmin):
+    list_display = ("business_name", "support_phone", "support_email", "updated_at")
+    fields = ("business_name", "tagline", "logo_url", "support_phone", "support_whatsapp", "support_email", "primary_color", "secondary_color", "updated_at")
+    readonly_fields = ("updated_at",)
+
+    def has_add_permission(self, request):
+        return not BusinessProfile.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False
