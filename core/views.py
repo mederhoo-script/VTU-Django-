@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
@@ -40,7 +41,11 @@ def api_settings(request):
     if request.method=="POST":
         key=request.POST.get("api_key","").strip()
         base_url=request.POST.get("api_base_url","https://medersub.vercel.app/api/v1").strip()
-        if not key and not (config and config.encrypted_api_key):
+        if key and not key.startswith("ms_live_"):
+            messages.error(request,"That key format is not recognized. MederSub v1 keys begin with ms_live_.")
+        elif key and not settings.FIELD_ENCRYPTION_KEY:
+            messages.error(request,"API key encryption is not configured yet. Set FIELD_ENCRYPTION_KEY in the server environment first.")
+        elif not key and not (config and config.encrypted_api_key):
             messages.error(request,"Enter the v1 API key to connect the platform.")
         else:
             if not config: config=PlatformConfiguration()
