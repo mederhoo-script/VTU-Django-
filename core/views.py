@@ -8,9 +8,10 @@ from django.shortcuts import redirect, render
 from django.http import Http404
 from django.core.management import call_command, CommandError
 from io import StringIO
-from .models import SetupGuard, Transaction, PlatformConfiguration
+from .models import SetupGuard, Transaction, PlatformConfiguration, BusinessProfile
+from .forms import BusinessProfileForm
 from .crypto import encrypt_secret
-from .medersub import get_public_catalog, MederSubAPIError
+from .medersub import get_public_catalog, request_v1, MederSubAPIError
 
 
 class InitialAdminForm(UserCreationForm):
@@ -40,7 +41,7 @@ def initial_setup(request):
             form.save_m2m()
         login(request, admin_user)
         messages.success(request, "Your administrator account is ready. Welcome!")
-        return redirect("admin:index")
+        return redirect("owner_setup")
 
     return render(request, "registration/setup.html", {"form": form})
 
@@ -133,3 +134,33 @@ def installation_provisioning(request):
     response["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
     response["Pragma"] = "no-cache"
     return response
+
+
+
+@login_required
+@user_passes_test(lambda user: user.is_staff)
+def owner_setup(request):
+    profile = BusinessProfile.objects.first()
+    if request.method == "POST" and request.POST.get("action") == "test_connection":
+        try:
+            result = request_v1("GET", "balance")
+            if result.get("status") == "success":
+                messages.success(request, "MederSub v1 connection is working. The balance endpoint responded successfully.")
+            else:
+                messages.error(request, result.get("message", "The API responded, but did not confirm a successful balance request."))
+        except MederSubAPIError as exc:
+            messages.error(request, f"Connection test failed: {exc}")
+        return redirect("owner_setup")
+
+    form = BusinessProfileForm(request.POST or None, instance=profile)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        form.save_api_key()
+        messages.success(request, "Your business profile has been saved.")
+        return redirect("owner_setup")
+
+    api_config = PlatformConfiguration.objects.first()
+    return render(request, "core/owner_setup.html", {
+        "form": form,
+        "api_connected": bool(api_config and api_config.encrypted_api_key and api_config.is_active),
+    })
