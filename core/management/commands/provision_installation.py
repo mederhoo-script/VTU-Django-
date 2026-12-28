@@ -60,6 +60,12 @@ class Command(BaseCommand):
                     ).format(sql.Identifier(role_name), sql.Literal(password))
                 )
                 cursor.execute(
+                    sql.SQL("GRANT CONNECT ON DATABASE {} TO {}").format(
+                        sql.Identifier(settings.DATABASES["default"].get("NAME") or "postgres"),
+                        sql.Identifier(role_name),
+                    )
+                )
+                cursor.execute(
                     sql.SQL("CREATE SCHEMA {} AUTHORIZATION {}").format(
                         sql.Identifier(schema_name), sql.Identifier(role_name)
                     )
