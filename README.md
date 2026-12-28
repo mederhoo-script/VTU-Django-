@@ -2,6 +2,12 @@
 
 A white-label VTU business application powered by the existing MederSub v1 API. Each deployment is operated by one independent business administrator, who manages their own customers. MederSub remains the transaction engine; it is not the customer-management dashboard for these businesses.
 
+## Deploy from your phone
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmederhoo-script%2FVTU-Django-)
+
+Each business owner deploys a separate copy of this repository. The operator first provisions that installation and securely provides its one-time environment values. During Vercel import, create a new GitHub repository for the copy, add the provided environment variables, and deploy. After deployment, run the GitHub Actions migration workflow in that copied repository, then open /setup/ to create the business administrator.
+
 ## Business and data boundaries
 
 - Each deployed copy represents one independent VTU business.
@@ -13,7 +19,7 @@ A white-label VTU business application powered by the existing MederSub v1 API. 
 
 ## Shared Supabase project, isolated installation schemas
 
-All installations use the single dedicated Supabase project VTU-Django (ref qtawkfzqfhrbckzhxtpd, eu-west-2). Never use the main Medersub medersend project.
+All installations use the single dedicated Supabase project VTU-Django (ref qtawkfzqfhrbckzhxtpd, eu-west-2). Never use the main Medersub medersend project. Vercel deployments use the Supabase shared transaction pooler (IPv4, port 6543), not the direct database host. The central operator deployment connects through the shared session pooler (IPv4, port 5432) so its privileged provisioning and migration tasks have session semantics.
 
 Each installation must be provisioned with:
 - A unique PostgreSQL schema, for example vtu_shop_abc123.
@@ -35,18 +41,20 @@ The provision_installation management command is for the project operator, not f
 
 The command creates a schema and a low-privilege login role, sets the role's default search path, and prints a tenant-only connection URL once. The trusted operator can also enable the superuser-only phone-friendly page at /operator/installations/ by setting PROVISIONING_ENABLED=True on the central operator deployment. That central deployment must use the dedicated project's postgres database connection and DATABASE_SCHEMA=public. Keep its master database URL server-side and never put it on customer deployments. The page returns a tenant URL once and disables browser caching. Deliver that URL securely to the business owner. Do not paste it into chat, commit it, or put it in frontend code. If provisioning reports that the schema or role already exists, stop and investigate instead of reusing credentials.
 
-The business owner deploys their copy to Vercel and configures:
+The provisioning command also generates a fresh Django secret and Fernet encryption key for each installation. The business owner deploys their copy to Vercel and copies the one-time output into the project environment variables:
 - DATABASE_URL: the tenant-only connection URL supplied by the operator.
 - DATABASE_SCHEMA: the exact schema name supplied by the operator.
 - DJANGO_SECRET_KEY: a new random secret for this deployment.
 - FIELD_ENCRYPTION_KEY: a new Fernet key for this deployment.
 - DJANGO_DEBUG=False.
 
+The operator must set SUPABASE_POOLER_HOST to the exact shared-pooler hostname shown in the Supabase Connect dialog and SUPABASE_PROJECT_REF to qtawkfzqfhrbckzhxtpd on the central operator deployment. Do not guess the pooler hostname from the region; Supabase assigns the hostname.
+
 The GitHub Actions migration workflow also needs the same tenant-scoped DATABASE_URL, DATABASE_SCHEMA, and DJANGO_SECRET_KEY secrets. Never use the operator's master database URL in the customer deployment or its GitHub repository.
 
 ## First administrator setup
 
-1. Deploy the repository to Vercel and configure the environment variables above.
+1. Tap the Deploy to Vercel link at the top of this repository README, sign in to GitHub and Vercel, and import your own copy of the repository. Use the one-time environment values supplied by the operator before the first deployment.
 2. Run the repository's Actions → Apply production database migrations → Run workflow using the tenant-scoped credentials.
 3. Open https://YOUR-DOMAIN/setup/ and create the first administrator.
 4. Sign in and complete the guided setup at /owner/setup/ to set the business name, logo, colours, support contacts and MederSub v1 API key. You can also open /admin/ to manage customers and inspect transaction records.
