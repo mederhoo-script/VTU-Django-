@@ -52,7 +52,7 @@ The provisioning command also generates a fresh Django secret and Fernet encrypt
 - FIELD_ENCRYPTION_KEY: a new Fernet key for this deployment.
 - DJANGO_DEBUG=False.
 
-The central operator deployment must use the shared session-pooler URL from Supabase Connect (port 5432), set DATABASE_SCHEMA=public, SUPABASE_POOLER_HOST to the exact shared-pooler hostname, SUPABASE_PROJECT_REF to qtawkfzqfhrbckzhxtpd, and PROVISIONING_ENABLED=True. Do not guess the pooler hostname from the region; Supabase assigns it. Keep the operator's postgres password only in the central operator deployment.
+The central operator deployment must set both DATABASE_URL and DATABASE_MIGRATION_URL to the same shared session-pooler URL from Supabase Connect (port 5432), set DATABASE_SCHEMA=public, SUPABASE_POOLER_HOST to the exact shared-pooler hostname, SUPABASE_PROJECT_REF to qtawkfzqfhrbckzhxtpd, and PROVISIONING_ENABLED=True. It also needs its own DJANGO_SECRET_KEY and FIELD_ENCRYPTION_KEY. Do not guess the pooler hostname from the region; Supabase assigns it. Keep the operator's postgres password only in the central operator deployment. Customer deployments must use PROVISIONING_ENABLED=False.
 
 The GitHub Actions migration workflow remains available as a manual fallback; if used, set its DATABASE_URL secret to the tenant's session-pooler URL. The normal Vercel deployment does not require configuring GitHub Actions secrets. Never use the operator's master database URL in a customer deployment.
 
