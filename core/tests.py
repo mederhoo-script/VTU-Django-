@@ -84,3 +84,9 @@ class OperatorProvisioningPageTests(TestCase):
         response = self.client.get("/operator/installations/")
         self.assertEqual(response.status_code, 302)
         self.assertIn(reverse("login"), response.url)
+
+
+    @override_settings(PROVISIONING_ENABLED=True)
+    def test_public_registration_is_disabled_on_operator_control_plane(self):
+        response = self.client.get(reverse("register"))
+        self.assertEqual(response.status_code, 404)
