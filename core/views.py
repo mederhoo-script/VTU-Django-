@@ -1,9 +1,19 @@
 from django.contrib import messages
+from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import UserCreationForm
 from django.shortcuts import redirect,render
 from .models import Transaction,PlatformConfiguration
 from .crypto import encrypt_secret
 from .medersub import get_public_catalog,MederSubAPIError
+def register(request):
+    if request.user.is_authenticated: return redirect("dashboard")
+    form=UserCreationForm(request.POST or None)
+    if request.method=="POST" and form.is_valid():
+        user=form.save()
+        login(request,user)
+        return redirect("dashboard")
+    return render(request,"registration/register.html",{"form":form})
 @login_required
 def dashboard(request):
     qs=Transaction.objects.filter(user=request.user)
@@ -15,8 +25,7 @@ def services(request):
     try:
         payload=get_public_catalog()
         catalog=payload.get("data",{})
-    except MederSubAPIError as exc:
-        error=str(exc)
+    except MederSubAPIError as exc: error=str(exc)
     counts={key:len(catalog.get(key,[])) for key in ("airtime","dataPlans","cablePlans","electricity","education","rechargePinPlans")} if catalog else {}
     return render(request,"core/services.html",{"catalog":catalog,"catalog_counts":counts,"catalog_error":error,"data_plans":(catalog or {}).get("dataPlans",[])[:18]})
 @login_required
