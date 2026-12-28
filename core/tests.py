@@ -46,7 +46,7 @@ class AuthenticationFlowTests(TestCase):
         owner = get_user_model().objects.get(username="platform-owner")
         self.assertTrue(owner.is_staff)
         self.assertTrue(owner.is_superuser)
-        self.assertEqual(response.url, reverse("admin:index"))
+        self.assertEqual(response.url, reverse("owner_setup"))
 
     def test_setup_is_disabled_after_superuser_exists(self):
         User = get_user_model()
@@ -90,3 +90,51 @@ class OperatorProvisioningPageTests(TestCase):
     def test_public_registration_is_disabled_on_operator_control_plane(self):
         response = self.client.get(reverse("register"))
         self.assertEqual(response.status_code, 404)
+
+
+
+class BusinessBrandingSetupTests(TestCase):
+    def setUp(self):
+        self.owner = get_user_model().objects.create_superuser(
+            username="brand-owner", email="brand@example.com", password="StrongPass!9274"
+        )
+        self.client.force_login(self.owner)
+
+    def test_owner_setup_requires_staff(self):
+        customer = get_user_model().objects.create_user(username="brand-customer", password="StrongPass!9274")
+        self.client.force_login(customer)
+        response = self.client.get(reverse("owner_setup"))
+        self.assertEqual(response.status_code, 302)
+
+    def test_owner_can_save_business_identity_without_api_key(self):
+        response = self.client.post(reverse("owner_setup"), {
+            "business_name": "BrightTopup",
+            "tagline": "Top up without stress",
+            "logo_url": "",
+            "support_phone": "+2348000000000",
+            "support_whatsapp": "+2348000000000",
+            "support_email": "help@example.com",
+            "primary_color": "#123456",
+            "secondary_color": "#654321",
+            "api_key": "",
+        })
+        self.assertEqual(response.status_code, 302)
+        from .models import BusinessProfile
+        profile = BusinessProfile.objects.get(pk=1)
+        self.assertEqual(profile.business_name, "BrightTopup")
+        self.assertEqual(profile.primary_color, "#123456")
+
+    def test_owner_setup_rejects_invalid_api_key_format(self):
+        response = self.client.post(reverse("owner_setup"), {
+            "business_name": "BrightTopup",
+            "tagline": "Top up without stress",
+            "logo_url": "",
+            "support_phone": "",
+            "support_whatsapp": "",
+            "support_email": "",
+            "primary_color": "#123456",
+            "secondary_color": "#654321",
+            "api_key": "not-a-real-key",
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "MederSub v1 API keys begin with ms_live_")
