@@ -3,7 +3,7 @@
 {% block auth_content %}
 <main class="auth-wrap">
   <section class="auth-card">
-    <a class="brand" href="/"><span class="logo">M</span><span><b>Meder</b><strong>Sub</strong><small>VTU PLATFORM</small></span></a>
+    <a class="brand" href="/">{% if business_profile.logo_url %}<img class="logo brand-image" src="{{ business_profile.logo_url }}" alt="{{ business_profile.business_name }} logo">{% else %}<span class="logo">{{ business_profile.business_name|default:"V"|first|upper }}</span>{% endif %}<span><b>{{ business_profile.business_name|default:"Your VTU" }}</b><small>{{ business_profile.tagline|default:"VTU PLATFORM" }}</small></span></a>
     <small class="eyebrow">ONE-TIME OWNER SETUP</small>
     <h1>Create your administrator</h1>
     <p class="muted">Create the owner account for this installation. This page closes automatically after the first administrator is created.</p>
