@@ -1,6 +1,7 @@
 import os
 import re
 import secrets
+from cryptography.fernet import Fernet
 from urllib.parse import quote, urlsplit, urlunsplit
 
 from django.conf import settings
@@ -28,6 +29,15 @@ class Command(BaseCommand):
         schema_name = "vtu_" + slug.replace("-", "_")
         role_name = schema_name + "_app"
         password = secrets.token_urlsafe(40)
+        django_secret = secrets.token_urlsafe(64)
+        field_encryption_key = Fernet.generate_key().decode()
+        pooler_host = os.environ.get("SUPABASE_POOLER_HOST", "").strip()
+        project_ref = os.environ.get("SUPABASE_PROJECT_REF", "").strip()
+        if not pooler_host or not project_ref:
+            raise CommandError(
+                "Set SUPABASE_POOLER_HOST and SUPABASE_PROJECT_REF from the Supabase Connect dialog "
+                "before provisioning Vercel installations."
+            )
 
         with transaction.atomic():
             with connection.cursor() as cursor:
@@ -60,17 +70,17 @@ class Command(BaseCommand):
                     )
                 )
 
-        master_url = urlsplit(os.environ.get("DATABASE_URL", ""))
-        host = settings.DATABASES["default"].get("HOST")
-        port = settings.DATABASES["default"].get("PORT") or "5432"
-        database_name = settings.DATABASES["default"].get("NAME") or "postgres"
-        query = master_url.query or "sslmode=require"
-        tenant_netloc = f"{quote(role_name)}:{quote(password)}@{host}:{port}"
-        tenant_url = urlunsplit(("postgresql", tenant_netloc, f"/{quote(database_name)}", query, ""))
+        tenant_username = f"{role_name}.{project_ref}"
+        tenant_netloc = f"{quote(tenant_username, safe='.')}: {quote(password, safe='')}@{pooler_host}:6543".replace(": ", ":")
+        tenant_url = urlunsplit(("postgresql", tenant_netloc, f"/{quote(database_name)}", "sslmode=require", ""))
+
 
         self.stdout.write(self.style.SUCCESS("Installation database access created."))
         self.stdout.write(f"DATABASE_SCHEMA={schema_name}")
         self.stdout.write(f"DATABASE_URL={tenant_url}")
+        self.stdout.write("DJANGO_SECRET_KEY=" + django_secret)
+        self.stdout.write("FIELD_ENCRYPTION_KEY=" + field_encryption_key)
+        self.stdout.write("DJANGO_DEBUG=False")
         self.stdout.write(self.style.WARNING(
             "Copy these credentials securely now. The password is generated once and is not stored or shown again."
         ))
