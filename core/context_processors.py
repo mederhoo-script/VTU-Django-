@@ -11,4 +11,5 @@ def business_branding(request):
         "business_profile": profile,
         "brand_primary": primary,
         "brand_secondary": secondary,
+        "provisioning_enabled": __import__("django.conf", fromlist=["settings"]).settings.PROVISIONING_ENABLED,
     }
