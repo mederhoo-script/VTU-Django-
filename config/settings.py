@@ -44,7 +44,10 @@ if database_url:
             raise ImproperlyConfigured("DATABASE_SCHEMA must identify this installation's private PostgreSQL schema.")
     if not re.fullmatch(r"[a-z][a-z0-9_]{0,47}", database_schema):
         raise ImproperlyConfigured("DATABASE_SCHEMA must be a lowercase PostgreSQL identifier (1-48 characters).")
-    DATABASES["default"].setdefault("OPTIONS", {})["options"] = f"-c search_path={database_schema}"
+    # Supavisor transaction mode is used by Vercel. The tenant role has a
+    # database-level ALTER ROLE search_path default; disable prepared statements
+    # because the shared transaction pooler does not support them.
+    DATABASES["default"].setdefault("OPTIONS", {})["prepare_threshold"] = None
 
 AUTH_PASSWORD_VALIDATORS = [{"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"}, {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"}, {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"}, {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"}]
 LANGUAGE_CODE = "en-us"
