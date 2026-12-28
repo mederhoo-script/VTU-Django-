@@ -1,0 +1,36 @@
+from django import forms
+from django.contrib import admin
+from django.core.exceptions import ValidationError
+from .crypto import encrypt_secret
+from .models import PlatformConfiguration,Transaction
+class PlatformConfigurationForm(forms.ModelForm):
+    api_key=forms.CharField(required=False,strip=True,widget=forms.PasswordInput(render_value=False),help_text="Paste the MederSub v1 API key. It is encrypted before saving and never displayed again.")
+    class Meta:
+        model=PlatformConfiguration
+        fields=("name","api_base_url","is_active")
+    def __init__(self,*args,**kwargs):
+        super().__init__(*args,**kwargs)
+        self.fields["api_key"].required=not bool(self.instance and self.instance.pk and self.instance.encrypted_api_key)
+    def save(self,commit=True):
+        obj=super().save(commit=False)
+        key=self.cleaned_data.get("api_key")
+        if key: obj.encrypted_api_key=encrypt_secret(key)
+        if not obj.encrypted_api_key: raise ValidationError("An API key is required.")
+        if commit: obj.save()
+        return obj
+@admin.register(PlatformConfiguration)
+class PlatformConfigurationAdmin(admin.ModelAdmin):
+    form=PlatformConfigurationForm
+    list_display=("name","api_base_url","is_active","updated_at")
+    fields=("name","api_base_url","is_active","api_key","updated_at")
+    readonly_fields=("updated_at",)
+    def has_add_permission(self,request): return not PlatformConfiguration.objects.exists()
+@admin.register(Transaction)
+class TransactionAdmin(admin.ModelAdmin):
+    list_display=("reference","user","service","amount","status","created_at")
+    list_filter=("status","service","created_at")
+    search_fields=("reference","provider_reference","user__username")
+    readonly_fields=("user","reference","service","description","amount","status","provider_reference","response_data","created_at","updated_at")
+    def has_add_permission(self,request): return False
+    def has_change_permission(self,request,obj=None): return False
+    def has_delete_permission(self,request,obj=None): return False
