@@ -80,11 +80,14 @@ class Command(BaseCommand):
         database_name = settings.DATABASES["default"].get("NAME") or "postgres"
         tenant_netloc = f"{quote(tenant_username, safe='.')}:{quote(password, safe='')}@{pooler_host}:6543"
         tenant_url = urlunsplit(("postgresql", tenant_netloc, f"/{quote(database_name)}", "sslmode=require", ""))
+        migration_netloc = f"{quote(tenant_username, safe='.')}:{quote(password, safe='')}@{pooler_host}:5432"
+        migration_url = urlunsplit(("postgresql", migration_netloc, f"/{quote(database_name)}", "sslmode=require", ""))
 
 
         self.stdout.write(self.style.SUCCESS("Installation database access created."))
         self.stdout.write(f"DATABASE_SCHEMA={schema_name}")
         self.stdout.write(f"DATABASE_URL={tenant_url}")
+        self.stdout.write(f"DATABASE_MIGRATION_URL={migration_url}")
         self.stdout.write("DJANGO_SECRET_KEY=" + django_secret)
         self.stdout.write("FIELD_ENCRYPTION_KEY=" + field_encryption_key)
         self.stdout.write("DJANGO_DEBUG=False")
