@@ -27,7 +27,7 @@ Each installation must be provisioned with:
 - A DATABASE_URL using that role, not the Supabase postgres account.
 - DATABASE_SCHEMA set to that installation's schema.
 
-The restricted PostgreSQL role is configured with a role-level search_path containing only its installation schema. Django verifies the configured schema name and disables prepared statements for Supavisor transaction pooling. Migrations and all Django tables (including auth users, sessions, and transactions) are created in that schema. The scoped role is not a member of postgres, service_role, or another privileged role. Never give a deployment the project-level postgres password or a shared administrator connection string.
+The restricted PostgreSQL role is configured with a role-level search_path containing only its installation schema. Django checks current_schema() on each new PostgreSQL connection against DATABASE_SCHEMA and disables prepared statements for Supavisor transaction pooling. Migrations and all Django tables (including auth users, sessions, and transactions) are created in that schema. The scoped role is not a member of postgres, service_role, or another privileged role. Never give a deployment the project-level postgres password or a shared administrator connection string.
 
 ### Provisioning an installation (operator-only)
 
