@@ -2,6 +2,7 @@ from cryptography.fernet import Fernet
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from unittest.mock import patch
 from .crypto import encrypt_secret, decrypt_secret
 
 
@@ -138,3 +139,30 @@ class BusinessBrandingSetupTests(TestCase):
         })
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "MederSub v1 API keys begin with ms_live_")
+
+
+    @override_settings(FIELD_ENCRYPTION_KEY=Fernet.generate_key().decode())
+    def test_owner_api_key_is_encrypted_before_storage(self):
+        from .models import PlatformConfiguration
+        api_key = "ms_live_owner_account_key_test"
+        response = self.client.post(reverse("owner_setup"), {
+            "business_name": "BrightTopup",
+            "tagline": "Top up without stress",
+            "logo_url": "",
+            "support_phone": "",
+            "support_whatsapp": "",
+            "support_email": "",
+            "primary_color": "#123456",
+            "secondary_color": "#654321",
+            "api_key": api_key,
+        })
+        self.assertEqual(response.status_code, 302)
+        config = PlatformConfiguration.objects.get()
+        self.assertNotEqual(config.encrypted_api_key, api_key)
+        self.assertEqual(decrypt_secret(config.encrypted_api_key), api_key)
+
+    @patch("core.views.request_v1", return_value={"status": "success"})
+    def test_owner_connection_check_uses_read_only_balance_endpoint(self, mock_request):
+        response = self.client.post(reverse("owner_setup"), {"action": "test_connection"})
+        self.assertEqual(response.status_code, 302)
+        mock_request.assert_called_once_with("GET", "balance")
