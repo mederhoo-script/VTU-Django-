@@ -166,3 +166,44 @@ class BusinessBrandingSetupTests(TestCase):
         response = self.client.post(reverse("owner_setup"), {"action": "test_connection"})
         self.assertEqual(response.status_code, 302)
         mock_request.assert_called_once_with("GET", "balance")
+
+
+class APISettingsConnectionTests(TestCase):
+    def setUp(self):
+        self.owner = get_user_model().objects.create_superuser(
+            username="api-owner", email="api-owner@example.com", password="StrongPass!9274"
+        )
+        self.client.force_login(self.owner)
+
+    @override_settings(FIELD_ENCRYPTION_KEY=Fernet.generate_key().decode())
+    @patch("core.views.request_v1", return_value={"status": "success", "data": {"balance": 1234}})
+    def test_api_settings_connection_check_uses_read_only_balance_endpoint(self, mock_request):
+        from .models import PlatformConfiguration
+
+        PlatformConfiguration.objects.create(
+            encrypted_api_key=encrypt_secret("ms_live_api_settings_test_key")
+        )
+        response = self.client.post(reverse("api_settings"), {"action": "test_connection"})
+
+        self.assertRedirects(response, reverse("api_settings"))
+        mock_request.assert_called_once_with("GET", "balance")
+        self.assertTrue(any("Connection successful" in str(message) for message in response.wsgi_request._messages))
+
+    @override_settings(FIELD_ENCRYPTION_KEY=Fernet.generate_key().decode())
+    @patch("core.views.request_v1", side_effect=Exception("unexpected failure"))
+    def test_api_settings_connection_check_does_not_expose_unexpected_exception(self, mock_request):
+        from .models import PlatformConfiguration
+
+        PlatformConfiguration.objects.create(
+            encrypted_api_key=encrypt_secret("ms_live_api_settings_test_key")
+        )
+        with self.assertRaises(Exception):
+            self.client.post(reverse("api_settings"), {"action": "test_connection"})
+
+    def test_api_settings_is_not_available_to_customers(self):
+        customer = get_user_model().objects.create_user(
+            username="api-customer", password="StrongPass!9274"
+        )
+        self.client.force_login(customer)
+        response = self.client.get(reverse("api_settings"))
+        self.assertRedirects(response, reverse("dashboard"))
