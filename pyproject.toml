@@ -1,2 +1,2 @@
 [tool.vercel.scripts]
-build = "DATABASE_URL=\"$DATABASE_MIGRATION_URL\" python manage.py migrate --noinput"
+build = "bash scripts/vercel_build.sh"
