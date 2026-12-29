@@ -190,15 +190,19 @@ class APISettingsConnectionTests(TestCase):
         self.assertTrue(any("Connection successful" in str(message) for message in response.wsgi_request._messages))
 
     @override_settings(FIELD_ENCRYPTION_KEY=Fernet.generate_key().decode())
-    @patch("core.views.request_v1", side_effect=Exception("unexpected failure"))
-    def test_api_settings_connection_check_does_not_expose_unexpected_exception(self, mock_request):
+    @patch("core.views.request_v1")
+    def test_api_settings_connection_check_displays_api_errors(self, mock_request):
+        from .medersub import MederSubAPIError
         from .models import PlatformConfiguration
 
         PlatformConfiguration.objects.create(
             encrypted_api_key=encrypt_secret("ms_live_api_settings_test_key")
         )
-        with self.assertRaises(Exception):
-            self.client.post(reverse("api_settings"), {"action": "test_connection"})
+        mock_request.side_effect = MederSubAPIError("Invalid API credentials.")
+        response = self.client.post(reverse("api_settings"), {"action": "test_connection"})
+
+        self.assertRedirects(response, reverse("api_settings"))
+        self.assertTrue(any("Connection test failed" in str(message) for message in response.wsgi_request._messages))
 
     def test_api_settings_is_not_available_to_customers(self):
         customer = get_user_model().objects.create_user(
