@@ -61,6 +61,16 @@
 
     {% if config and config.encrypted_api_key %}
     <div class="api-saved-state"><span class="api-saved-check">✓</span><div><strong>API credentials saved</strong><small>Last updated {{ config.updated_at|date:"M j, Y · H:i" }}. The secret is encrypted and cannot be viewed here.</small></div></div>
+    <div class="api-test-panel">
+      <div><strong>Verify your connection</strong><small>Runs a read-only balance request. It does not make a purchase or debit your wallet.</small></div>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="test_connection">
+        <button class="api-save-button api-test-button" type="submit">Test connection <span>↗</span></button>
+      </form>
+    </div>
+    {% else %}
+    <div class="api-test-hint"><strong>Connection test available after setup</strong><span>Save your API URL and key first. You can then verify it with a read-only balance request.</span></div>
     {% endif %}
   </section>
 
