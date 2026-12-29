@@ -5,9 +5,7 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.forms import UserCreationForm
 from django.db import transaction
 from django.shortcuts import redirect, render
-from django.http import Http404
-from django.core.management import call_command, CommandError
-from io import StringIO
+
 from .models import SetupGuard, Transaction, PlatformConfiguration, BusinessProfile
 from .forms import BusinessProfileForm
 from .crypto import encrypt_secret
@@ -27,8 +25,6 @@ def initial_setup(request):
 
     form = InitialAdminForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        # SetupGuard row is created by migration 0002. Locking this persistent
-        # row serializes simultaneous setup requests on PostgreSQL.
         with transaction.atomic():
             SetupGuard.objects.select_for_update().get(pk=1)
             if User.objects.filter(is_superuser=True).exists():
@@ -47,8 +43,6 @@ def initial_setup(request):
 
 
 def register(request):
-    if settings.PROVISIONING_ENABLED:
-        raise Http404
     if request.user.is_authenticated:
         return redirect("dashboard")
     form = UserCreationForm(request.POST or None)
@@ -122,33 +116,6 @@ def api_settings(request):
             messages.success(request, "MederSub v1 connection saved.")
             return redirect("api_settings")
     return render(request, "core/api_settings.html", {"config": config})
-
-
-@login_required
-@user_passes_test(lambda user: user.is_superuser)
-def installation_provisioning(request):
-    if not settings.PROVISIONING_ENABLED:
-        raise Http404
-
-    credentials = None
-    error = None
-    if request.method == "POST":
-        slug = request.POST.get("slug", "").strip()
-        stream = StringIO()
-        try:
-            call_command("provision_installation", slug=slug, stdout=stream)
-            credentials = stream.getvalue()
-        except CommandError as exc:
-            error = str(exc)
-
-    response = render(request, "core/installation_provisioning.html", {
-        "credentials": credentials,
-        "provisioning_error": error,
-    })
-    response["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
-    response["Pragma"] = "no-cache"
-    return response
-
 
 
 @login_required
