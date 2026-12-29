@@ -1,127 +1,112 @@
 # VTU-Django
 
-A white-label VTU business application powered by the existing MederSub v1 API. Each deployment is operated by one independent business administrator, who manages their own customers. MederSub remains the transaction engine; it is not the customer-management dashboard for these businesses.
+A self-hosted, white-label VTU business platform powered by the MederSub v1 API.
 
-## One-time operator control plane
+**Every business owns an independent installation.** Each owner deploys their own copy of this project, connects their own database and manages their own customers, balances, transactions, branding, staff and settings. MederSub is the VTU engine/API provider only; it does not host this installation's customer-facing website or database.
 
-Before sharing the template, the platform owner deploys the original repository as a private operator project in Vercel. This is the only deployment that receives the Supabase project's privileged postgres connection. Do not share this operator deployment or its environment variables with business owners.
+## How each installation works
 
-Set these operator-project variables:
-- DATABASE_URL: the Supabase shared session-pooler URL for postgres (port 5432).
-- DATABASE_MIGRATION_URL: the same postgres session-pooler URL.
-- DATABASE_SCHEMA=public.
-- DJANGO_SECRET_KEY and FIELD_ENCRYPTION_KEY: private secrets for this operator deployment.
-- SUPABASE_POOLER_HOST: the exact shared-pooler hostname copied from Supabase Connect.
-- SUPABASE_PROJECT_REF=qtawkfzqfhrbckzhxtpd.
-- PROVISIONING_ENABLED=True and DJANGO_DEBUG=False.
+- One business = one independent GitHub repository copy and one Vercel project.
+- Each business owner supplies and controls their own PostgreSQL database.
+- Each installation has its own database tables, administrator, customer accounts, transaction history and business settings.
+- The business owner saves their own MederSub v1 API key in the server-side admin settings. The key is encrypted in that installation's database.
+- The API key authenticates the business owner's MederSub account and wallet. It is not a shared key supplied by this template.
+- Customers use the business's website. They do not need MederSub accounts or API keys.
+- Catalogue, service IDs, pricing, provider routing and VTU processing remain controlled by the main MederSub platform. This project must not call suppliers directly.
 
-Deploy the operator project, open /setup/ once to create the platform owner's administrator account, then use /operator/installations/ to provision each business. The operator page returns that business's restricted database URLs and fresh application secrets once. Give those values only to that business owner. Customer deployments must use their own schema credentials and PROVISIONING_ENABLED=False.
+There is no central operator deployment, shared tenant database, tenant schema, tenant provisioning service or shared customer database.
+
+## Requirements
+
+- GitHub account.
+- Vercel account.
+- A PostgreSQL database that the business owner controls (for example, a separate Supabase project, Neon database or another PostgreSQL provider).
+- The business owner's own MederSub v1 API key.
+- A unique Django secret key and Fernet encryption key for this installation.
 
 ## Deploy from your phone
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmederhoo-script%2FVTU-Django-&env=DATABASE_URL&env=DATABASE_MIGRATION_URL&env=DATABASE_SCHEMA&env=DJANGO_SECRET_KEY&env=FIELD_ENCRYPTION_KEY)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmederhoo-script%2FVTU-Django-&env=DATABASE_URL&env=DJANGO_SECRET_KEY&env=FIELD_ENCRYPTION_KEY)
 
-Each business owner deploys a separate copy of this repository. The operator first provisions that installation and securely provides its one-time environment values. During Vercel import, create a new GitHub repository for the copy, enter the provided environment variables, and deploy. The Vercel build automatically applies database migrations using the session-pooler URL. When deployment succeeds, open /setup/ to create the business administrator.
+1. Tap **Deploy to Vercel** and sign in to GitHub and Vercel.
+2. Import the project as a new repository under the business owner's GitHub account.
+3. Create a PostgreSQL database under the business owner's account. Copy its connection URL.
+4. Enter the required environment variables described below.
+5. Deploy the project. On a Production deployment, Vercel automatically applies pending Django migrations before completing the build.
+6. Open `https://YOUR-DOMAIN/setup/` and create the first administrator account.
+7. Sign in and complete the business setup. Enter the business name, logo, colours, support details and the owner's MederSub API key.
+8. Use the admin dashboard to manage the installation.
 
-## Business and data boundaries
+The owner should keep control of their Vercel project, GitHub repository, database account and environment variables. Do not send database passwords or Django secrets to the template provider.
 
-- Each deployed copy represents one independent VTU business.
-- That business administrator manages only their own customers, transactions, branding, settings and staff.
-- Customers register on that administrator's website. They do not need MederSub accounts or API keys.
-- The administrator configures their own MederSub v1 API key. It stays server-side and is encrypted in that installation's database.
-- The API key represents that administrator's MederSub profile and wallet. Customer purchases use the administrator's connected MederSub account; customers do not share a global MederSub login.
-- The main MederSub platform remains the source of truth for catalogue, service IDs, pricing, provider routing and purchase processing. Django must not call suppliers directly.
+## Environment variables
 
-## Shared Supabase project, isolated installation schemas
+| Variable | Required | Purpose |
+|---|---|---|
+| `DATABASE_URL` | Yes in production | This installation's own PostgreSQL connection URL. |
+| `DATABASE_MIGRATION_URL` | Optional | A direct/session connection URL for migrations. If omitted, migrations use `DATABASE_URL`. |
+| `DJANGO_SECRET_KEY` | Yes | A unique, private Django signing secret for this installation. |
+| `DJANGO_DEBUG` | No | Keep `False` in production. |
+| `DJANGO_ALLOWED_HOSTS` | No | Comma-separated allowed hosts; defaults include Vercel domains. |
+| `FIELD_ENCRYPTION_KEY` | Yes to save API keys | A unique Fernet key used to encrypt the MederSub API key at rest. |
+| `MEDERSUB_V1_BASE_URL` | No | Defaults to the official MederSub v1 API URL. |
 
-All installations use the single dedicated Supabase project VTU-Django (ref qtawkfzqfhrbckzhxtpd, eu-west-2). Never use the main Medersub medersend project. Vercel deployments use the Supabase shared transaction pooler (IPv4, port 6543), not the direct database host. The central operator deployment connects through the shared session pooler (IPv4, port 5432) so its privileged provisioning and migration tasks have session semantics.
+For Supabase, use the connection string shown in that business owner's own Supabase project's **Connect** dialog. A transaction-pooler URL can be used for Vercel runtime. If the provider supplies a separate session/direct connection URL for migrations, put it in `DATABASE_MIGRATION_URL`. Never use another business's database credentials.
 
-Each installation must be provisioned with:
-- A unique PostgreSQL schema, for example vtu_shop_abc123.
-- A unique PostgreSQL login role that owns that schema and has no elevated database privileges.
-- A DATABASE_URL using that role through the transaction pooler (port 6543) for Vercel runtime.
-- A DATABASE_MIGRATION_URL using the same role through the session pooler (port 5432) for build-time migrations.
-- DATABASE_SCHEMA set to that installation's schema.
+Generate secrets locally with:
 
-The restricted PostgreSQL role is configured with a role-level search_path containing only its installation schema. Django checks current_schema() on each new PostgreSQL connection against DATABASE_SCHEMA and disables prepared statements for Supavisor transaction pooling. Migrations and all Django tables (including auth users, sessions, and transactions) are created in that schema. The scoped role is not a member of postgres, service_role, or another privileged role. Never give a deployment the project-level postgres password or a shared administrator connection string.
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(64))"
+python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+```
 
-### Provisioning an installation (operator-only)
+Use the first output for `DJANGO_SECRET_KEY` and the second for `FIELD_ENCRYPTION_KEY`. Keep both private and back them up securely. Losing the encryption key means the saved MederSub API key cannot be decrypted.
 
-The provision_installation management command is for the project operator, not for a customer deployment. Run it from a trusted environment using the dedicated project's postgres connection and DATABASE_SCHEMA=public:
+For local development, set `DJANGO_DEBUG=True` and omit `DATABASE_URL` to use the local SQLite database. Production requires PostgreSQL.
 
-    DATABASE_URL='postgresql://postgres.qtawkfzqfhrbckzhxtpd:...@YOUR-POOLER-HOST:5432/postgres?sslmode=require' \
-    DATABASE_SCHEMA=public \
-    SUPABASE_POOLER_HOST='YOUR-POOLER-HOST' \
-    SUPABASE_PROJECT_REF='qtawkfzqfhrbckzhxtpd' \
-    DJANGO_SECRET_KEY='...' \
-    DJANGO_DEBUG=False \
-    python manage.py provision_installation --slug shop-abc123
+## Automatic database migrations on Vercel
 
-The command creates a schema and a low-privilege login role, sets the role's default search path, and prints a tenant-only connection URL once. The trusted operator can also enable the superuser-only phone-friendly page at /operator/installations/ by setting PROVISIONING_ENABLED=True on the central operator deployment. That central deployment must use the dedicated project's postgres database connection and DATABASE_SCHEMA=public. Keep its master database URL server-side and never put it on customer deployments. The page returns a tenant URL once and disables browser caching. Deliver that URL securely to the business owner. Do not paste it into chat, commit it, or put it in frontend code. If provisioning reports that the schema or role already exists, stop and investigate instead of reusing credentials.
+The Vercel build script checks the deployment environment:
 
-The provisioning command also generates a fresh Django secret and Fernet encryption key for each installation. The business owner deploys their copy to Vercel and copies the one-time output into the project environment variables:
-- DATABASE_URL: the tenant-only transaction-pooler URL for runtime.
-- DATABASE_MIGRATION_URL: the tenant-only session-pooler URL for automatic build-time migrations.
-- DATABASE_SCHEMA: the exact schema name supplied by the operator.
-- DJANGO_SECRET_KEY: a new random secret for this deployment.
-- FIELD_ENCRYPTION_KEY: a new Fernet key for this deployment.
-- DJANGO_DEBUG=False.
+- **Production:** runs `python manage.py migrate --noinput` using `DATABASE_MIGRATION_URL`, or `DATABASE_URL` if the migration URL is not set.
+- **Preview:** skips migrations, so preview builds cannot change the live production database.
+- **Local development/CI:** migrations are run explicitly by the developer or test workflow.
 
-The central operator deployment must set both DATABASE_URL and DATABASE_MIGRATION_URL to the same shared session-pooler URL from Supabase Connect (port 5432), set DATABASE_SCHEMA=public, SUPABASE_POOLER_HOST to the exact shared-pooler hostname, SUPABASE_PROJECT_REF to qtawkfzqfhrbckzhxtpd, and PROVISIONING_ENABLED=True. It also needs its own DJANGO_SECRET_KEY and FIELD_ENCRYPTION_KEY. Do not guess the pooler hostname from the region; Supabase assigns it. Keep the operator's postgres password only in the central operator deployment. Customer deployments must use PROVISIONING_ENABLED=False.
+When adding a model or changing a field, create and commit the migration file with the code:
 
-The GitHub Actions migration workflow remains available as a manual fallback; if used, set its DATABASE_URL secret to the tenant's session-pooler URL. The normal Vercel deployment does not require configuring GitHub Actions secrets. Never use the operator's master database URL in a customer deployment.
+```bash
+python manage.py makemigrations
+git add .
+git commit -m "Add database change"
+git push
+```
 
-## First administrator setup
+Vercel then applies the committed migration on the next Production deployment. For risky database changes, take a database backup first and use backward-compatible changes where possible. Do not delete or edit migration files that have already been applied to a live installation.
 
-1. Tap Deploy to Vercel, sign in to GitHub and Vercel, and import your own repository copy.
-2. Enter the five values supplied by the operator: DATABASE_URL, DATABASE_MIGRATION_URL, DATABASE_SCHEMA, DJANGO_SECRET_KEY and FIELD_ENCRYPTION_KEY.
-3. Deploy. Vercel automatically runs the database migrations during the build.
-4. Open https://YOUR-DOMAIN/setup/ and create the first administrator.
-5. Sign in and complete /owner/setup/ to set the business name, logo, colours, support contacts and MederSub v1 API key. Use /admin/ to manage customers and inspect transaction records.
+## First administrator protection
 
-The setup route closes after a superuser exists. Public registration always creates an ordinary customer account.
+- The first administrator is created at `/setup/`.
+- Setup runs inside a database transaction and locks a setup-guard row to prevent two first-admin requests from racing.
+- The setup page closes after a superuser exists.
+- Public registration always creates a normal customer account, never a staff user or superuser.
+- Further staff accounts must be created by an authenticated administrator.
 
-## Initial administrator protection
+## MederSub connection and wallet ownership
 
-- Setup runs inside a database transaction.
-- A singleton setup-guard row is created by migration and locked with select_for_update() to serialize simultaneous first-admin submissions on PostgreSQL.
-- The database is checked again for an existing superuser after acquiring the lock.
-- Setup creates a new first administrator; it never promotes an existing customer account.
-- Ordinary public registration always creates a non-staff, non-superuser account.
-- Once any superuser exists, setup redirects to login. Further staff accounts must be created by an authenticated administrator.
+The business owner configures their own MederSub v1 API key in the staff-only API Setup page. The key stays server-side and is encrypted before it is stored.
 
-## Verified MederSub v1 routes
+The key authenticates the business owner's MederSub profile and wallet. It does not create an individual MederSub wallet for each customer of the self-hosted website. The installation must keep its own customer funding/balance ledger and reconcile customer orders against the owner's MederSub wallet. Do not enable live purchase submissions until customer funding, wallet accounting, order handling, refunds and reconciliation are implemented and tested.
 
-- GET /api/v1/services: public live catalogue.
-- GET /api/v1/balance: authenticated wallet balance.
-- POST /api/v1/airtime, /data, /validatecable, /subcable, /validatemeter, /payelectric, /education, /rechargepin, /transaction.
-
-Service IDs must come from the live catalogue. Provider-prefixed IDs must never be reconstructed by Django. Provider routing remains controlled by the main platform.
-
-## Purchase and wallet behavior
-
-The v1 API key authenticates one MederSub profile and accesses/debits that profile's MederSub wallet. It does not create a separate MederSub wallet for each Django customer. The administrator owns the connected engine account; the Django installation owns its customer accounts and local transaction history. Do not enable purchase submissions until the customer-facing funding, balance, order and reconciliation behavior has been explicitly implemented and tested.
-
-## Local development
-
-1. Create a Python virtual environment and install requirements.txt.
-2. Copy .env.example to .env.
-3. For local SQLite development, set DJANGO_DEBUG=True and omit DATABASE_URL.
-4. For PostgreSQL development, set DATABASE_URL and an explicit DATABASE_SCHEMA.
-5. Generate a Fernet key for FIELD_ENCRYPTION_KEY and keep it private.
-6. Run python manage.py migrate, then python manage.py runserver.
-7. Open /setup/ to create the first administrator.
-
-## API key handling
-
-The staff-only settings page accepts the v1 API key. It is encrypted with Fernet before being stored. The plaintext key is never returned to a template or browser JavaScript. Back up each installation's FIELD_ENCRYPTION_KEY; without it, that installation's saved key cannot be decrypted.
+The main MederSub platform remains the source of truth for service catalogue, service IDs, pricing, provider routing and supplier processing.
 
 ## Current implementation status
 
-- Django project scaffold and responsive customer dashboard.
-- Dedicated Supabase project is active.
-- Per-installation PostgreSQL schema and restricted-role connection support.
-- Operator-only schema/role provisioning command.
-- Per-installation business branding, support contacts and owner setup wizard.
-- Live public v1 service catalogue is read-only.
-- No purchase requests are sent. No supplier calls or real purchases are performed.
+- Independent self-hosted deployment model.
+- Per-installation business branding and owner setup.
+- First administrator setup and customer registration.
+- Staff-only MederSub API configuration with encrypted key storage.
+- Read-only live catalogue retrieval.
+- Read-only MederSub balance connection test.
+- Production-only automatic migrations in the Vercel build script.
+- Preview deployments skip database migrations.
+- Live purchase submissions remain disabled during development; no real purchases are performed.
