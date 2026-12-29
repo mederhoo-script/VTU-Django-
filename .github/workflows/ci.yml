@@ -16,8 +16,10 @@ jobs:
           python-version: "3.12"
           cache: "pip"
       - run: pip install -r requirements.txt
-      - name: Validate Vercel build configuration
-        run: python -c "import tomllib; config=tomllib.load(open('pyproject.toml', 'rb')); build=config['tool']['vercel']['scripts']['build']; assert build.startswith('DATABASE_URL=') and build.endswith('python manage.py migrate --noinput')"
+      - name: Validate Vercel production migration script
+        run: |
+          bash -n scripts/vercel_build.sh
+          python -c "import tomllib; config=tomllib.load(open('pyproject.toml', 'rb')); assert config['tool']['vercel']['scripts']['build'] == 'bash scripts/vercel_build.sh'"
       - run: python manage.py check
       - run: python manage.py makemigrations --check --dry-run
       - run: python manage.py collectstatic --noinput
