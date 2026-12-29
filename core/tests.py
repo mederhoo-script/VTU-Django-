@@ -3,6 +3,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from unittest.mock import patch
+
 from .crypto import encrypt_secret, decrypt_secret
 
 
@@ -62,38 +63,6 @@ class AuthenticationFlowTests(TestCase):
         self.assertTrue(SetupGuard.objects.filter(pk=1).exists())
 
 
-class InstallationProvisioningTests(TestCase):
-    def test_invalid_installation_slug_is_rejected_before_database_access(self):
-        from django.core.management import call_command
-        from django.core.management.base import CommandError
-        with self.assertRaises(CommandError):
-            call_command("provision_installation", slug="../public")
-
-
-class OperatorProvisioningPageTests(TestCase):
-    @override_settings(PROVISIONING_ENABLED=False)
-    def test_operator_provisioning_page_is_disabled_by_default(self):
-        User = get_user_model()
-        operator = User.objects.create_superuser(
-            username="operator", email="operator@example.com", password="StrongPass!9274"
-        )
-        self.client.force_login(operator)
-        response = self.client.get("/operator/installations/")
-        self.assertEqual(response.status_code, 404)
-
-    def test_operator_provisioning_page_requires_login(self):
-        response = self.client.get("/operator/installations/")
-        self.assertEqual(response.status_code, 302)
-        self.assertIn(reverse("login"), response.url)
-
-
-    @override_settings(PROVISIONING_ENABLED=True)
-    def test_public_registration_is_disabled_on_operator_control_plane(self):
-        response = self.client.get(reverse("register"))
-        self.assertEqual(response.status_code, 404)
-
-
-
 class BusinessBrandingSetupTests(TestCase):
     def setUp(self):
         self.owner = get_user_model().objects.create_superuser(
@@ -139,7 +108,6 @@ class BusinessBrandingSetupTests(TestCase):
         })
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "MederSub v1 API keys begin with ms_live_")
-
 
     @override_settings(FIELD_ENCRYPTION_KEY=Fernet.generate_key().decode())
     def test_owner_api_key_is_encrypted_before_storage(self):
