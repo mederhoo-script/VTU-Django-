@@ -20,6 +20,7 @@ jobs:
         run: |
           bash -n scripts/vercel_build.sh
           python -c "import tomllib; config=tomllib.load(open('pyproject.toml', 'rb')); assert config['tool']['vercel']['scripts']['build'] == 'bash scripts/vercel_build.sh'"
+          VERCEL_ENV=preview bash scripts/vercel_build.sh
       - run: python manage.py check
       - run: python manage.py makemigrations --check --dry-run
       - run: python manage.py collectstatic --noinput
