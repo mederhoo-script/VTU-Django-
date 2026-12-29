@@ -90,7 +90,19 @@ def api_settings(request):
     if not request.user.is_staff:
         messages.error(request, "You do not have permission to manage API settings.")
         return redirect("dashboard")
+
     config = PlatformConfiguration.objects.first()
+    if request.method == "POST" and request.POST.get("action") == "test_connection":
+        try:
+            result = request_v1("GET", "balance")
+            if result.get("status") == "success":
+                messages.success(request, "Connection successful. MederSub v1 responded to the read-only balance check.")
+            else:
+                messages.error(request, result.get("message", "MederSub responded, but the balance check was not successful."))
+        except MederSubAPIError as exc:
+            messages.error(request, f"Connection test failed: {exc}")
+        return redirect("api_settings")
+
     if request.method == "POST":
         key = request.POST.get("api_key", "").strip()
         base_url = request.POST.get("api_base_url", "https://medersub.vercel.app/api/v1").strip()
