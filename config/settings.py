@@ -1,5 +1,4 @@
 import os
-import re
 from pathlib import Path
 
 import dj_database_url
@@ -27,7 +26,7 @@ ASGI_APPLICATION = "config.asgi.application"
 
 database_url = os.getenv("DATABASE_URL")
 if not database_url and not DEBUG:
-    raise ImproperlyConfigured("DATABASE_URL must point to persistent PostgreSQL in production.")
+    raise ImproperlyConfigured("DATABASE_URL must point to this installation's persistent PostgreSQL database.")
 
 DATABASES = (
     {"default": dj_database_url.parse(database_url, conn_max_age=0, ssl_require=True)}
@@ -35,22 +34,14 @@ DATABASES = (
     else {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}}
 )
 
-DATABASE_SCHEMA = None
 if database_url:
-    database_schema = os.getenv("DATABASE_SCHEMA")
-    if not database_schema:
-        if DEBUG:
-            database_schema = "public"
-        else:
-            raise ImproperlyConfigured("DATABASE_SCHEMA must identify this installation's private PostgreSQL schema.")
-    if not re.fullmatch(r"[a-z][a-z0-9_]{0,47}", database_schema):
-        raise ImproperlyConfigured("DATABASE_SCHEMA must be a lowercase PostgreSQL identifier (1-48 characters).")
-    # Supavisor transaction mode is used by Vercel. The tenant role has a
-    # database-level ALTER ROLE search_path default; disable prepared statements
-    # because the shared transaction pooler does not support them.
-    DATABASE_SCHEMA = database_schema
-    DATABASES["default"].setdefault("OPTIONS", {})["prepare_threshold"] = None
-    DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
+    # Supabase/Supavisor transaction-pooler connections do not support
+    # prepared statements or server-side cursors. Ordinary PostgreSQL URLs
+    # keep Django's normal driver defaults.
+    database_host = DATABASES["default"].get("HOST", "")
+    if ".pooler.supabase.com" in database_host:
+        DATABASES["default"].setdefault("OPTIONS", {})["prepare_threshold"] = None
+        DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
 
 AUTH_PASSWORD_VALIDATORS = [{"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"}, {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"}, {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"}, {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"}]
 LANGUAGE_CODE = "en-us"
@@ -71,5 +62,3 @@ LOGIN_REDIRECT_URL = "dashboard"
 LOGOUT_REDIRECT_URL = "login"
 MEDERSUB_V1_BASE_URL = os.getenv("MEDERSUB_V1_BASE_URL", "https://medersub.vercel.app/api/v1").rstrip("/")
 FIELD_ENCRYPTION_KEY = os.getenv("FIELD_ENCRYPTION_KEY", "")
-
-PROVISIONING_ENABLED = os.getenv("PROVISIONING_ENABLED", "False").lower() == "true"
