@@ -208,3 +208,57 @@ class APISettingsConnectionTests(TestCase):
         self.client.force_login(customer)
         response = self.client.get(reverse("api_settings"))
         self.assertRedirects(response, reverse("dashboard"))
+
+
+
+class DashboardThemeAndCustomerProfileTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username="dashboard-customer",
+            email="dashboard@example.com",
+            password="StrongPass!9274",
+        )
+        self.client.force_login(self.user)
+
+    def test_dashboard_uses_medersub_theme_by_default(self):
+        from .models import BusinessProfile
+
+        BusinessProfile.objects.create(business_name="BrightTopup")
+        response = self.client.get(reverse("dashboard"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "core/dashboard_medersub.html")
+        self.assertContains(response, "Wallet setup pending")
+        self.assertContains(response, "Recharge PIN")
+
+    def test_dashboard_can_use_modern_theme(self):
+        from .models import BusinessProfile
+
+        BusinessProfile.objects.create(
+            business_name="BrightTopup",
+            dashboard_theme=BusinessProfile.DashboardTheme.MODERN,
+        )
+        response = self.client.get(reverse("dashboard"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "core/dashboard.html")
+
+    def test_customer_can_update_profile_details(self):
+        response = self.client.post(reverse("profile"), {
+            "first_name": "Dashboard",
+            "last_name": "Tester",
+            "email": "updated@example.com",
+        })
+
+        self.assertRedirects(response, reverse("profile"))
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.first_name, "Dashboard")
+        self.assertEqual(self.user.last_name, "Tester")
+        self.assertEqual(self.user.email, "updated@example.com")
+
+    def test_customer_settings_page_loads_password_change_form(self):
+        response = self.client.get(reverse("settings"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Change password")
+        self.assertContains(response, "Old password")
