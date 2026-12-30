@@ -18,7 +18,6 @@ class InitialAdminForm(UserCreationForm):
 
 
 def landing(request):
-    # A new installation must be claimed by its owner before it is publicly usable.
     if not get_user_model().objects.filter(is_superuser=True).exists():
         return redirect("initial_setup")
     if request.user.is_authenticated:
@@ -54,7 +53,6 @@ def initial_setup(request):
 def register(request):
     if request.user.is_authenticated:
         return redirect("dashboard")
-    # Do not let public registration claim a fresh installation as its first user.
     if not get_user_model().objects.filter(is_superuser=True).exists():
         return redirect("initial_setup")
     form = UserCreationForm(request.POST or None)
@@ -70,7 +68,15 @@ def dashboard(request):
     if request.user.is_staff and not BusinessProfile.objects.exists():
         return redirect("owner_setup")
     qs = Transaction.objects.filter(user=request.user)
-    return render(request, "core/dashboard.html", {"total_transactions": qs.count(), "successful_transactions": qs.filter(status="success").count(), "pending_transactions": qs.filter(status="pending").count(), "recent_transactions": qs[:6]})
+    profile = BusinessProfile.objects.first()
+    theme = profile.dashboard_theme if profile else BusinessProfile.DashboardTheme.MEDERSUB
+    template = "core/dashboard_medersub.html" if theme == BusinessProfile.DashboardTheme.MEDERSUB else "core/dashboard.html"
+    return render(request, template, {
+        "total_transactions": qs.count(),
+        "successful_transactions": qs.filter(status="success").count(),
+        "pending_transactions": qs.filter(status="pending").count(),
+        "recent_transactions": qs[:6],
+    })
 
 
 @login_required
