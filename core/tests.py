@@ -262,3 +262,41 @@ class DashboardThemeAndCustomerProfileTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Change password")
         self.assertContains(response, "Old password")
+
+
+
+class DashboardThemeOwnerSelectionTests(TestCase):
+    def setUp(self):
+        self.owner = get_user_model().objects.create_superuser(
+            username="theme-owner",
+            email="theme-owner@example.com",
+            password="StrongPass!9274",
+        )
+        self.client.force_login(self.owner)
+
+    def test_owner_setup_exposes_dashboard_theme_choices(self):
+        response = self.client.get(reverse("owner_setup"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "MederSub-inspired")
+        self.assertContains(response, "Modern workspace")
+
+    def test_owner_can_switch_dashboard_theme(self):
+        from .models import BusinessProfile
+
+        response = self.client.post(reverse("owner_setup"), {
+            "business_name": "BrightTopup",
+            "tagline": "Top up without stress",
+            "logo_url": "",
+            "support_phone": "",
+            "support_whatsapp": "",
+            "support_email": "",
+            "primary_color": "#f20b70",
+            "secondary_color": "#4169e1",
+            "dashboard_theme": BusinessProfile.DashboardTheme.MODERN,
+            "api_key": "",
+        })
+
+        self.assertEqual(response.status_code, 302)
+        profile = BusinessProfile.objects.get(pk=1)
+        self.assertEqual(profile.dashboard_theme, BusinessProfile.DashboardTheme.MODERN)
