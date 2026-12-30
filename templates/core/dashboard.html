@@ -5,7 +5,7 @@
 <section class="home-hero">
   <div class="home-hero-copy">
     <span class="home-kicker"><i></i> YOUR DIGITAL SERVICES, SIMPLIFIED</span>
-    <p class="home-greeting">Good {% now "H" as current_hour %}{% if current_hour|add:"0" < 12 %}morning{% elif current_hour|add:"0" < 17 %}afternoon{% else %}evening{% endif %}, {{ user.first_name|default:user.username }}.</p>
+    <p class="home-greeting">Welcome back, {{ user.first_name|default:user.username }}.</p>
     <h2>What would you like<br class="desktop-break"> to take care of today?</h2>
     <p class="home-description">A simple place to manage your everyday top-ups and digital services.</p>
     <a class="home-primary-action" href="{% url 'services' %}">Explore services <span>→</span></a>
