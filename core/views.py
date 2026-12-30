@@ -7,7 +7,7 @@ from django.db import transaction
 from django.shortcuts import redirect, render
 
 from .models import SetupGuard, Transaction, PlatformConfiguration, BusinessProfile
-from .forms import BusinessProfileForm
+from .forms import BusinessProfileForm, CustomerProfileForm
 from .crypto import encrypt_secret
 from .medersub import get_public_catalog, request_v1, MederSubAPIError
 
@@ -77,6 +77,16 @@ def dashboard(request):
         "pending_transactions": qs.filter(status="pending").count(),
         "recent_transactions": qs[:6],
     })
+
+
+@login_required
+def profile(request):
+    form = CustomerProfileForm(request.POST or None, instance=request.user)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Your profile has been updated.")
+        return redirect("profile")
+    return render(request, "core/profile.html", {"form": form})
 
 
 @login_required
