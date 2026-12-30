@@ -7,11 +7,18 @@ if [[ "${VERCEL_ENV:-}" != "production" ]]; then
   exit 0
 fi
 
-MIGRATION_DATABASE_URL="${DATABASE_MIGRATION_URL:-${DATABASE_URL:-}}"
-if [[ -z "$MIGRATION_DATABASE_URL" ]]; then
-  echo "ERROR: Set DATABASE_URL (and optionally DATABASE_MIGRATION_URL) for this installation."
+required_vars=(DB_NAME DB_USER DB_PASSWORD DB_HOST)
+missing_vars=()
+for name in "${required_vars[@]}"; do
+  if [[ -z "${!name:-}" ]]; then
+    missing_vars+=("$name")
+  fi
+done
+
+if (( ${#missing_vars[@]} > 0 )); then
+  printf 'ERROR: Set these Vercel environment variables for this installation: %s\\n' "${missing_vars[*]}" >&2
   exit 1
 fi
 
-echo "Applying pending Django migrations to this installation's database..."
-DATABASE_URL="$MIGRATION_DATABASE_URL" python manage.py migrate --noinput
+echo "Applying pending Django migrations to this installation's PostgreSQL database..."
+python manage.py migrate --noinput
