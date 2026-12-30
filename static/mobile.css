@@ -55,7 +55,7 @@ footer{color:#99a4b5}
   .services article{min-height:130px;padding:15px;border-radius:17px}
   .services h3{font-size:14px}
   .table-scroll{margin:0 -2px}
-  .mobile-bottom-nav{position:fixed;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;left:10px;right:10px;bottom:calc(9px + env(safe-area-inset-bottom));z-index:30;padding:8px 6px;background:rgba(255,255,255,.94);border:1px solid rgba(226,232,242,.95);border-radius:19px;box-shadow:0 10px 35px rgba(20,38,70,.13);backdrop-filter:blur(18px)}
+  .mobile-bottom-nav{position:fixed;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;left:10px;right:10px;width:auto;max-width:calc(100% - 20px);box-sizing:border-box;bottom:calc(9px + env(safe-area-inset-bottom));z-index:30;padding:8px 6px;background:rgba(255,255,255,.94);border:1px solid rgba(226,232,242,.95);border-radius:19px;box-shadow:0 10px 35px rgba(20,38,70,.13);backdrop-filter:blur(18px)}
   .mobile-bottom-nav a{min-width:0;min-height:49px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:13px;text-decoration:none;color:#8290a5;font-size:9px;font-weight:700}
   .mobile-bottom-nav a span:first-child{font-size:18px;line-height:1}
   .mobile-bottom-nav a.active{background:#eff5ff;color:var(--brand)}
