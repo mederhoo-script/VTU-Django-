@@ -37,7 +37,7 @@
 .ms-empty>span{width:34px;height:34px;display:grid;place-items:center;margin-bottom:9px;border-radius:50%;background:#fff0f6;color:#f20b70}
 .ms-empty b{font-size:11px;color:#344158}.ms-empty p{margin:5px 0 0;color:#9aa4b5;font-size:10px}
 @media(max-width:760px){
- .theme-medersub .main{padding:0 14px 24px}
+ .theme-medersub .main{padding:0 14px calc(104px + env(safe-area-inset-bottom))}
  .theme-medersub .topbar{height:75px;margin-bottom:18px}
  .theme-medersub .topbar h1{font-size:19px}
  .ms-welcome{margin-bottom:15px}
