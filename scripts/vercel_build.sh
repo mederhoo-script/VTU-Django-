@@ -16,7 +16,7 @@ for name in "${required_vars[@]}"; do
 done
 
 if (( ${#missing_vars[@]} > 0 )); then
-  printf 'ERROR: Set these Vercel environment variables for this installation: %s\\n' "${missing_vars[*]}" >&2
+  printf 'ERROR: Set these Vercel environment variables for this installation: %s\n' "${missing_vars[*]}" >&2
   exit 1
 fi
 
