@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Profile · {{ business_profile.business_name|default:"Your VTU" }}{% endblock %}
+{% block page_title %}Profile{% endblock %}
+{% block content %}
+<section class="welcome"><div><p class="muted">Manage the personal details attached to your customer account.</p><h2>Your profile</h2></div></section>
+<section class="panel settings profile-panel">
+  <small class="eyebrow">PERSONAL INFORMATION</small>
+  <h3>Account details</h3>
+  <form method="post">{% csrf_token %}
+    {% for field in form %}
+      <label>{{ field.label }}{{ field }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</label>
+    {% endfor %}
+    <button class="btn primary" type="submit">Save profile →</button>
+  </form>
+  <div class="saved"><a class="text-link" href="{% url 'settings' %}">Change password →</a></div>
+</section>
+{% endblock %}
