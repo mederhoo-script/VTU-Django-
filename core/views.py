@@ -17,6 +17,15 @@ class InitialAdminForm(UserCreationForm):
         fields = ("username", "email")
 
 
+def landing(request):
+    # A new installation must be claimed by its owner before it is publicly usable.
+    if not get_user_model().objects.filter(is_superuser=True).exists():
+        return redirect("initial_setup")
+    if request.user.is_authenticated:
+        return redirect("dashboard")
+    return render(request, "core/landing.html")
+
+
 def initial_setup(request):
     User = get_user_model()
     if User.objects.filter(is_superuser=True).exists():
@@ -45,6 +54,9 @@ def initial_setup(request):
 def register(request):
     if request.user.is_authenticated:
         return redirect("dashboard")
+    # Do not let public registration claim a fresh installation as its first user.
+    if not get_user_model().objects.filter(is_superuser=True).exists():
+        return redirect("initial_setup")
     form = UserCreationForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         user = form.save()
