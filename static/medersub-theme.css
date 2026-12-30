@@ -1,0 +1,55 @@
+/* MederSub-inspired customer dashboard theme. Kept separate from the modern workspace theme. */
+.theme-medersub{--pink:#f20b70;--blue:#4169e1;background:#f8f9fc}
+.theme-medersub .sidebar{border-right:0;box-shadow:4px 0 24px rgba(25,35,55,.035)}
+.theme-medersub .brand{margin-bottom:38px}
+.theme-medersub .sidebar nav a.active{background:#fff0f6;color:#f20b70}
+.theme-medersub .sidebar nav a:hover{background:#fff0f6;color:#f20b70}
+.theme-medersub .topbar{border-bottom-color:#edf0f5}
+.theme-medersub .topbar h1{font-size:22px}
+.ms-welcome{display:flex;align-items:center;justify-content:space-between;margin:0 0 20px;padding:3px 0}
+.ms-eyebrow{display:block;color:#9aa4b5;font-size:9px;font-weight:800;letter-spacing:1.35px}
+.ms-welcome h2{margin:7px 0 4px;color:#202b3e;font:800 23px Manrope;letter-spacing:-.55px}
+.ms-welcome p{margin:0;color:#8a95a7;font-size:12px}
+.ms-welcome-mark{width:43px;height:43px;display:grid;place-items:center;border-radius:14px;background:#fff0f6;color:#f20b70;font-size:23px}
+.ms-wallet-card{position:relative;overflow:hidden;margin:0 0 27px;padding:21px 23px;border-radius:17px;background:linear-gradient(112deg,#f20b70 0%,#e91e78 55%,#a747d8 100%);color:#fff;box-shadow:0 12px 28px rgba(242,11,112,.16)}
+.ms-wallet-card:after{content:"";position:absolute;width:190px;height:190px;border:1px solid rgba(255,255,255,.14);border-radius:50%;right:-48px;top:-105px;box-shadow:0 0 0 22px rgba(255,255,255,.035),0 0 0 48px rgba(255,255,255,.025)}
+.ms-wallet-top{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:9px;font-weight:800;letter-spacing:1.2px}
+.ms-wallet-status{padding:6px 9px;border-radius:30px;background:rgba(255,255,255,.17);font-size:8px;letter-spacing:.2px}
+.ms-wallet-label{margin-top:22px;font-size:11px;color:rgba(255,255,255,.8)}
+.ms-wallet-card strong{display:block;margin-top:5px;font:800 25px Manrope;letter-spacing:-.5px}
+.ms-wallet-card>p{margin:7px 0 17px;color:rgba(255,255,255,.82);font-size:10px;line-height:1.5}
+.ms-wallet-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid rgba(255,255,255,.2);padding-top:13px}
+.ms-wallet-disabled{display:inline-flex;padding:8px 11px;border-radius:8px;background:rgba(255,255,255,.16);font-size:9px;font-weight:700}
+.ms-wallet-note{font-size:9px;color:rgba(255,255,255,.75)}
+.ms-section-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:0 0 13px}
+.ms-section-heading h3{margin:4px 0 0;color:#202b3e;font:800 16px Manrope}
+.ms-section-heading>a{color:#f20b70;text-decoration:none;font-size:10px;font-weight:800}
+.ms-service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-bottom:27px}
+.ms-service{position:relative;min-width:0;display:flex;flex-direction:column;align-items:flex-start;padding:14px;border:1px solid #edf0f5;border-radius:14px;background:#fff;color:#263348;text-decoration:none;box-shadow:0 4px 14px rgba(30,45,70,.025);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.ms-service:hover{transform:translateY(-2px);border-color:#f7c4da;box-shadow:0 9px 22px rgba(242,11,112,.07)}
+.ms-service-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;font-size:16px;margin-bottom:11px}
+.ms-airtime{background:#fff0f6;color:#f20b70}.ms-data{background:#eef3ff;color:#4169e1}.ms-tv{background:#f3efff;color:#8757d8}.ms-power{background:#fff5e9;color:#dc8a24}.ms-education{background:#eaf9f2;color:#159968}.ms-pin{background:#edf4ff;color:#3478e5}
+.ms-service b{font-size:11px;font-weight:800}.ms-service small{margin-top:4px;color:#9aa4b5;font-size:9px}
+.ms-arrow{position:absolute;right:12px;top:17px;color:#b5bdca;font-size:13px}
+.ms-activity-heading{margin-bottom:11px}
+.ms-activity{padding:5px 16px;border-radius:14px;box-shadow:0 4px 14px rgba(30,45,70,.025)}
+.ms-empty{display:flex;flex-direction:column;align-items:center;padding:27px 10px;text-align:center}
+.ms-empty>span{width:34px;height:34px;display:grid;place-items:center;margin-bottom:9px;border-radius:50%;background:#fff0f6;color:#f20b70}
+.ms-empty b{font-size:11px;color:#344158}.ms-empty p{margin:5px 0 0;color:#9aa4b5;font-size:10px}
+@media(max-width:760px){
+ .theme-medersub .main{padding:0 14px 24px}
+ .theme-medersub .topbar{height:75px;margin-bottom:18px}
+ .theme-medersub .topbar h1{font-size:19px}
+ .ms-welcome{margin-bottom:15px}
+ .ms-welcome h2{font-size:20px}
+ .ms-welcome-mark{width:37px;height:37px}
+ .ms-wallet-card{padding:17px 17px;margin-bottom:22px;border-radius:15px}
+ .ms-wallet-card strong{font-size:23px}
+ .ms-service-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:23px}
+ .ms-service{padding:12px;border-radius:13px}
+ .ms-service-icon{width:32px;height:32px;margin-bottom:9px}
+ .ms-service b{font-size:10px}
+ .ms-section-heading h3{font-size:15px}
+ .ms-activity{padding:4px 10px}
+}
+@media(min-width:761px) and (max-width:1050px){.ms-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
