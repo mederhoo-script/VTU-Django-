@@ -1,1 +1,54 @@
-{% extends "base.html" %}{% block title %}Overview{% endblock %}{% block page_title %}Overview{% endblock %}{% block content %}<section class="welcome"><div><p class="muted">Good to see you, {{ user.first_name|default:user.username }}.</p><h2>Your services, all in one place.</h2></div><a class="btn primary" href="{% url 'services' %}">Explore services →</a></section><section class="stats"><article><span>Total transactions</span><strong>{{ total_transactions }}</strong><small>All-time activity</small></article><article><span>Successful</span><strong>{{ successful_transactions }}</strong><small>Completed transactions</small></article><article><span>Pending</span><strong>{{ pending_transactions }}</strong><small>Awaiting confirmation</small></article></section><section class="panel"><div class="panel-head"><div><small class="eyebrow">ACTIVITY</small><h3>Recent transactions</h3></div><a class="text-link" href="{% url 'transactions' %}">View all →</a></div>{% if recent_transactions %}<div class="table-scroll"><table><thead><tr><th>REFERENCE</th><th>SERVICE</th><th>AMOUNT</th><th>STATUS</th><th>DATE</th></tr></thead><tbody>{% for tx in recent_transactions %}<tr><td>{{ tx.reference }}</td><td>{{ tx.service }}</td><td>₦{{ tx.amount }}</td><td><span class="pill {{ tx.status }}">{{ tx.get_status_display }}</span></td><td>{{ tx.created_at|date:"M j, Y" }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty"><h3>No transactions yet</h3><p>Your purchases will appear here when you start using a service.</p><a class="btn secondary" href="{% url 'services' %}">Browse services</a></div>{% endif %}</section>{% endblock %}
+{% extends "base.html" %}
+{% block title %}Overview · {{ business_profile.business_name|default:"Your VTU" }}{% endblock %}
+{% block page_title %}Home{% endblock %}
+{% block content %}
+<section class="home-hero">
+  <div class="home-hero-copy">
+    <span class="home-kicker"><i></i> YOUR DIGITAL SERVICES, SIMPLIFIED</span>
+    <p class="home-greeting">Good {% now "H" as current_hour %}{% if current_hour|add:"0" < 12 %}morning{% elif current_hour|add:"0" < 17 %}afternoon{% else %}evening{% endif %}, {{ user.first_name|default:user.username }}.</p>
+    <h2>What would you like<br class="desktop-break"> to take care of today?</h2>
+    <p class="home-description">A simple place to manage your everyday top-ups and digital services.</p>
+    <a class="home-primary-action" href="{% url 'services' %}">Explore services <span>→</span></a>
+  </div>
+  <div class="home-hero-art" aria-hidden="true">
+    <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
+    <div class="hero-device">
+      <div class="hero-device-top"><span>{{ business_profile.business_name|default:"Your VTU" }}</span><span class="hero-device-dot"></span></div>
+      <div class="hero-device-label">YOUR SERVICES</div>
+      <div class="hero-device-title">All in one<br>simple place.</div>
+      <div class="hero-device-grid"><span>▰</span><span>◉</span><span>ϟ</span><span>▤</span></div>
+    </div>
+    <span class="hero-float float-one">✓ Secure access</span><span class="hero-float float-two">⚡ Quick top-ups</span>
+  </div>
+</section>
+
+<section class="home-section-head">
+  <div><span class="home-section-kicker">YOUR ACCOUNT</span><h3>Activity at a glance</h3></div>
+  <a href="{% url 'transactions' %}">View activity <span>→</span></a>
+</section>
+<section class="home-stats" aria-label="Transaction summary">
+  <article class="home-stat-card"><span class="home-stat-icon stat-blue">↗</span><span class="home-stat-label">All transactions</span><strong>{{ total_transactions }}</strong><small>Your account activity</small></article>
+  <article class="home-stat-card"><span class="home-stat-icon stat-green">✓</span><span class="home-stat-label">Successful</span><strong>{{ successful_transactions }}</strong><small>Completed transactions</small></article>
+  <article class="home-stat-card"><span class="home-stat-icon stat-amber">◷</span><span class="home-stat-label">Pending</span><strong>{{ pending_transactions }}</strong><small>Awaiting confirmation</small></article>
+</section>
+
+<section class="home-section-head service-section-head">
+  <div><span class="home-section-kicker">GET THINGS DONE</span><h3>Popular services</h3></div>
+  <a href="{% url 'services' %}">All services <span>→</span></a>
+</section>
+<section class="home-service-grid">
+  <a class="home-service-card" href="{% url 'services' %}"><span class="home-service-icon service-airtime">▰</span><span><b>Airtime</b><small>Top up a phone</small></span><span class="service-arrow">→</span></a>
+  <a class="home-service-card" href="{% url 'services' %}"><span class="home-service-icon service-data">◉</span><span><b>Data</b><small>Browse with ease</small></span><span class="service-arrow">→</span></a>
+  <a class="home-service-card" href="{% url 'services' %}"><span class="home-service-icon service-bills">ϟ</span><span><b>Bill payments</b><small>Utilities and TV</small></span><span class="service-arrow">→</span></a>
+  <a class="home-service-card" href="{% url 'services' %}"><span class="home-service-icon service-pins">▤</span><span><b>Recharge PINs</b><small>Digital vouchers</small></span><span class="service-arrow">→</span></a>
+</section>
+
+<section class="panel home-activity-panel">
+  <div class="panel-head"><div><small class="eyebrow">LATEST UPDATES</small><h3>Recent transactions</h3></div><a class="text-link" href="{% url 'transactions' %}">See all →</a></div>
+  {% if recent_transactions %}
+    <div class="table-scroll"><table><thead><tr><th>REFERENCE</th><th>SERVICE</th><th>AMOUNT</th><th>STATUS</th><th>DATE</th></tr></thead><tbody>{% for tx in recent_transactions %}<tr><td>{{ tx.reference }}</td><td>{{ tx.service }}</td><td>₦{{ tx.amount }}</td><td><span class="pill {{ tx.status }}">{{ tx.get_status_display }}</span></td><td>{{ tx.created_at|date:"M j, Y" }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}
+    <div class="home-empty"><span class="home-empty-icon">↗</span><b>Your activity will appear here</b><p>When you start using a service, you can track its status and details here.</p><a href="{% url 'services' %}">Browse available services →</a></div>
+  {% endif %}
+</section>
+{% endblock %}
