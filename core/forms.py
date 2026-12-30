@@ -34,6 +34,16 @@ class BusinessProfileForm(forms.ModelForm):
             "secondary_color": forms.TextInput(attrs={"type": "color"}),
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Keep older integrations and existing form submissions backward-compatible.
+        self.fields["dashboard_theme"].required = False
+
+    def clean_dashboard_theme(self):
+        return self.cleaned_data.get("dashboard_theme") or (
+            self.instance.dashboard_theme or BusinessProfile.DashboardTheme.MEDERSUB
+        )
+
     def clean_primary_color(self):
         value = self.cleaned_data["primary_color"]
         if not re.fullmatch(r"#[0-9a-fA-F]{6}", value):
