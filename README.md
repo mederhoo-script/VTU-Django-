@@ -26,12 +26,12 @@ There is no central operator deployment, shared tenant database, tenant schema, 
 
 ## Deploy from your phone
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmederhoo-script%2FVTU-Django-&env=DATABASE_URL&env=DJANGO_SECRET_KEY&env=FIELD_ENCRYPTION_KEY)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmederhoo-script%2FVTU-Django-&env=DB_NAME&env=DB_USER&env=DB_PASSWORD&env=DB_HOST&env=DB_PORT&env=DJANGO_SECRET_KEY&env=FIELD_ENCRYPTION_KEY)
 
 1. Tap **Deploy to Vercel** and sign in to GitHub and Vercel.
 2. Import the project as a new repository under the business owner's GitHub account.
-3. Create a PostgreSQL database under the business owner's account. Copy its connection URL.
-4. Enter the required environment variables described below.
+3. Create a PostgreSQL database under the business owner's account. For Supabase, open the project's **Connect** dialog and select the Session Pooler connection details.
+4. Enter the separate database environment variables described below. Enter the database password exactly as supplied; do not add quotes or URL-encode it.
 5. Deploy the project. On a Production deployment, Vercel automatically applies pending Django migrations before completing the build.
 6. Open `https://YOUR-DOMAIN/setup/` and create the first administrator account.
 7. Sign in and complete the business setup. Enter the business name, logo, colours, support details and the owner's MederSub API key.
@@ -43,15 +43,26 @@ The owner should keep control of their Vercel project, GitHub repository, databa
 
 | Variable | Required | Purpose |
 |---|---|---|
-| `DATABASE_URL` | Yes in production | This installation's own PostgreSQL connection URL. |
-| `DATABASE_MIGRATION_URL` | Optional | A direct/session connection URL for migrations. If omitted, migrations use `DATABASE_URL`. |
+| `DB_NAME` | Yes in production | PostgreSQL database name (usually `postgres` for Supabase). |
+| `DB_USER` | Yes in production | PostgreSQL username supplied by the database provider. |
+| `DB_PASSWORD` | Yes in production | Original database password, entered unchanged. Special characters are supported. |
+| `DB_HOST` | Yes in production | PostgreSQL host supplied by the database provider. |
+| `DB_PORT` | No | PostgreSQL port; defaults to `5432`. |
 | `DJANGO_SECRET_KEY` | Yes | A unique, private Django signing secret for this installation. |
 | `DJANGO_DEBUG` | No | Keep `False` in production. |
 | `DJANGO_ALLOWED_HOSTS` | No | Comma-separated allowed hosts; defaults include Vercel domains. |
 | `FIELD_ENCRYPTION_KEY` | Yes to save API keys | A unique Fernet key used to encrypt the MederSub API key at rest. |
 | `MEDERSUB_V1_BASE_URL` | No | Defaults to the official MederSub v1 API URL. |
 
-For Supabase, use the connection string shown in that business owner's own Supabase project's **Connect** dialog. A transaction-pooler URL can be used for Vercel runtime. If the provider supplies a separate session/direct connection URL for migrations, put it in `DATABASE_MIGRATION_URL`. Never use another business's database credentials.
+For Supabase, use the host, port, database and user shown in that business owner's own project's **Connect → Session Pooler** details. For example:
+
+- `DB_HOST=aws-1-eu-west-1.pooler.supabase.com`
+- `DB_PORT=5432`
+- `DB_NAME=postgres`
+- `DB_USER=postgres.<project-ref>`
+- `DB_PASSWORD` = the original Supabase database password
+
+Enter each value as a separate Vercel environment variable. Do not combine them into `DATABASE_URL`; do not put quote marks around the values. Django passes the password directly to the PostgreSQL driver, so characters such as `@`, `#`, `%` and `/` do not need URL encoding.
 
 Generate secrets locally with:
 
@@ -62,13 +73,13 @@ python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().d
 
 Use the first output for `DJANGO_SECRET_KEY` and the second for `FIELD_ENCRYPTION_KEY`. Keep both private and back them up securely. Losing the encryption key means the saved MederSub API key cannot be decrypted.
 
-For local development, set `DJANGO_DEBUG=True` and omit `DATABASE_URL` to use the local SQLite database. Production requires PostgreSQL.
+For local development, set `DJANGO_DEBUG=True` and omit all `DB_*` variables to use the local SQLite database. Production requires PostgreSQL.
 
 ## Automatic database migrations on Vercel
 
 The Vercel build script checks the deployment environment:
 
-- **Production:** runs `python manage.py migrate --noinput` using `DATABASE_MIGRATION_URL`, or `DATABASE_URL` if the migration URL is not set.
+- **Production:** runs `python manage.py migrate --noinput` using the `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST` and optional `DB_PORT` environment variables.
 - **Preview:** skips migrations, so preview builds cannot change the live production database.
 - **Local development/CI:** migrations are run explicitly by the developer or test workflow.
 
