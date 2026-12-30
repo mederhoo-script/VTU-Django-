@@ -74,3 +74,14 @@ class BusinessProfileForm(forms.ModelForm):
         config.api_base_url = "https://medersub.vercel.app/api/v1"
         config.is_active = True
         config.save()
+
+
+class CustomerProfileForm(forms.ModelForm):
+    class Meta:
+        model = get_user_model()
+        fields = ("first_name", "last_name", "email")
+        widgets = {
+            "first_name": forms.TextInput(attrs={"autocomplete": "given-name"}),
+            "last_name": forms.TextInput(attrs={"autocomplete": "family-name"}),
+            "email": forms.EmailInput(attrs={"autocomplete": "email"}),
+        }
