@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Settings · {{ business_profile.business_name|default:"Your VTU" }}{% endblock %}
+{% block page_title %}Settings{% endblock %}
+{% block content %}
+<section class="welcome"><div><p class="muted">Keep your account secure by updating your password.</p><h2>Security settings</h2></div></section>
+<section class="panel settings profile-panel">
+  <small class="eyebrow">ACCOUNT SECURITY</small>
+  <h3>Change password</h3>
+  <form method="post">{% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn primary" type="submit">Update password →</button>
+  </form>
+</section>
+{% endblock %}
