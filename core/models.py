@@ -30,6 +30,10 @@ class PlatformConfiguration(models.Model):
 
 
 class BusinessProfile(models.Model):
+    class DashboardTheme(models.TextChoices):
+        MEDERSUB = "medersub", "MederSub-inspired"
+        MODERN = "modern", "Modern workspace"
+
     id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
     business_name = models.CharField(max_length=80, default="My VTU Business")
     tagline = models.CharField(max_length=160, default="Fast, reliable airtime and data")
@@ -39,6 +43,7 @@ class BusinessProfile(models.Model):
     support_email = models.EmailField(blank=True)
     primary_color = models.CharField(max_length=7, default="#f20b70")
     secondary_color = models.CharField(max_length=7, default="#4169e1")
+    dashboard_theme = models.CharField(max_length=20, choices=DashboardTheme.choices, default=DashboardTheme.MEDERSUB)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
