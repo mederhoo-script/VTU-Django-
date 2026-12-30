@@ -1,7 +1,6 @@
 import os
 from pathlib import Path
 
-import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
@@ -24,26 +23,61 @@ TEMPLATES = [{"BACKEND": "django.template.backends.django.DjangoTemplates", "DIR
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-database_url = os.getenv("DATABASE_URL")
-if not database_url and not DEBUG:
-    raise ImproperlyConfigured("DATABASE_URL must point to this installation's persistent PostgreSQL database.")
+# Use separate PostgreSQL settings so passwords can contain any characters
+# without URL encoding. The values are passed directly to psycopg.
+database_name = os.getenv("DB_NAME")
+database_user = os.getenv("DB_USER")
+database_password = os.getenv("DB_PASSWORD")
+database_host = os.getenv("DB_HOST")
+database_port = os.getenv("DB_PORT", "5432")
 
-DATABASES = (
-    {"default": dj_database_url.parse(database_url, conn_max_age=0, ssl_require=True)}
-    if database_url
-    else {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}}
-)
+database_values = {
+    "DB_NAME": database_name,
+    "DB_USER": database_user,
+    "DB_PASSWORD": database_password,
+    "DB_HOST": database_host,
+}
+configured_database_values = {key: value for key, value in database_values.items() if value}
+if configured_database_values and len(configured_database_values) != len(database_values):
+    missing = ", ".join(key for key, value in database_values.items() if not value)
+    raise ImproperlyConfigured(
+        f"Incomplete PostgreSQL configuration. Set all required variables: {missing}."
+    )
 
-if database_url:
-    # Supabase/Supavisor transaction-pooler connections do not support
-    # prepared statements or server-side cursors. Ordinary PostgreSQL URLs
-    # keep Django's normal driver defaults.
-    database_host = DATABASES["default"].get("HOST", "")
+if configured_database_values:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": database_name,
+            "USER": database_user,
+            "PASSWORD": database_password,
+            "HOST": database_host,
+            "PORT": database_port,
+            "CONN_MAX_AGE": 0,
+            "OPTIONS": {"sslmode": "require"},
+        }
+    }
+
+    # Supabase's session/transaction pooler needs psycopg's prepared
+    # statements disabled and Django server-side cursors turned off.
     if ".pooler.supabase.com" in database_host:
-        DATABASES["default"].setdefault("OPTIONS", {})["prepare_threshold"] = None
+        DATABASES["default"]["OPTIONS"]["prepare_threshold"] = None
         DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
+elif not DEBUG:
+    raise ImproperlyConfigured(
+        "Production requires DB_NAME, DB_USER, DB_PASSWORD and DB_HOST "
+        "for this installation's persistent PostgreSQL database."
+    )
+else:
+    # Local development can still run without a remote database.
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
 
-AUTH_PASSWORD_VALIDATORS = [{"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"}, {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"}, {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"}, {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"}]
+AUTH_PASSWORD_VALIDATORS = [{"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"}, {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"}, {"NAME": "django.contrib.auth.password_validation.CommonPasswordPasswordValidator"}, {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"}]
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "Africa/Lagos"
 USE_I18N = True
