@@ -38,7 +38,7 @@ class AuthenticationFlowTests(TestCase):
         )
         response = self.client.get(reverse("landing"))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Create an account")
+        self.assertContains(response, "Get started")
         self.assertContains(response, "Sign in")
 
     def test_register_page_loads_after_initial_admin_exists(self):
