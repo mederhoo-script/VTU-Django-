@@ -21,6 +21,7 @@ class BusinessProfileForm(forms.ModelForm):
         fields = (
             "business_name", "tagline", "logo_url", "support_phone",
             "support_whatsapp", "support_email", "primary_color", "secondary_color",
+            "dashboard_theme",
         )
         widgets = {
             "business_name": forms.TextInput(attrs={"placeholder": "e.g. BrightTopup"}),
