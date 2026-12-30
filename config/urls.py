@@ -1,5 +1,5 @@
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, reverse_lazy
 from django.contrib.auth import views as auth_views
 from core import views
 
@@ -10,6 +10,11 @@ urlpatterns = [
     path("accounts/login/", auth_views.LoginView.as_view(template_name="registration/login.html"), name="login"),
     path("accounts/register/", views.register, name="register"),
     path("accounts/logout/", auth_views.LogoutView.as_view(), name="logout"),
+    path("profile/", views.profile, name="profile"),
+    path("settings/", auth_views.PasswordChangeView.as_view(
+        template_name="core/settings.html",
+        success_url=reverse_lazy("dashboard"),
+    ), name="settings"),
     path("", views.landing, name="landing"),
     path("dashboard/", views.dashboard, name="dashboard"),
     path("services/", views.services, name="services"),
