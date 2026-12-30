@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · {{ business_profile.business_name|default:"Your VTU" }}{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+<section class="ms-welcome">
+  <div>
+    <span class="ms-eyebrow">YOUR ACCOUNT</span>
+    <h2>Hello, {{ user.first_name|default:user.username }} 👋</h2>
+    <p>What would you like to do today?</p>
+  </div>
+  <span class="ms-welcome-mark" aria-hidden="true">✦</span>
+</section>
+
+<section class="ms-wallet-card" aria-label="Wallet status">
+  <div class="ms-wallet-top"><span>WALLET OVERVIEW</span><span class="ms-wallet-status">Wallet setup pending</span></div>
+  <div class="ms-wallet-label">Main Wallet</div>
+  <strong>Not connected</strong>
+  <p>Your wallet balance will appear here when customer funding is enabled.</p>
+  <div class="ms-wallet-actions"><span class="ms-wallet-disabled">Funding not available yet</span><span class="ms-wallet-note">No funds have been added</span></div>
+</section>
+
+<section class="ms-section-heading">
+  <div><span class="ms-eyebrow">QUICK ACCESS</span><h3>Our Services</h3></div>
+  <a href="{% url 'services' %}">See all <span>→</span></a>
+</section>
+<section class="ms-service-grid">
+  <a href="{% url 'services' %}" class="ms-service"><span class="ms-service-icon ms-airtime">▰</span><b>Airtime</b><small>Instant top-up</small><span class="ms-arrow">→</span></a>
+  <a href="{% url 'services' %}" class="ms-service"><span class="ms-service-icon ms-data">◉</span><b>Data</b><small>Data bundles</small><span class="ms-arrow">→</span></a>
+  <a href="{% url 'services' %}" class="ms-service"><span class="ms-service-icon ms-tv">▣</span><b>TV Subscription</b><small>Cable payments</small><span class="ms-arrow">→</span></a>
+  <a href="{% url 'services' %}" class="ms-service"><span class="ms-service-icon ms-power">ϟ</span><b>Electricity</b><small>Pay bills</small><span class="ms-arrow">→</span></a>
+  <a href="{% url 'services' %}" class="ms-service"><span class="ms-service-icon ms-education">▧</span><b>Education</b><small>Exam pins</small><span class="ms-arrow">→</span></a>
+  <a href="{% url 'services' %}" class="ms-service"><span class="ms-service-icon ms-pin">▤</span><b>Recharge PIN</b><small>Digital vouchers</small><span class="ms-arrow">→</span></a>
+</section>
+
+<section class="ms-section-heading ms-activity-heading">
+  <div><span class="ms-eyebrow">ACCOUNT ACTIVITY</span><h3>Recent Transactions</h3></div>
+  <a href="{% url 'transactions' %}">See all <span>→</span></a>
+</section>
+<section class="panel ms-activity">
+  {% if recent_transactions %}
+  <div class="table-scroll"><table><thead><tr><th>REFERENCE</th><th>SERVICE</th><th>AMOUNT</th><th>STATUS</th><th>DATE</th></tr></thead><tbody>{% for tx in recent_transactions %}<tr><td>{{ tx.reference }}</td><td>{{ tx.service }}</td><td>₦{{ tx.amount }}</td><td><span class="pill {{ tx.status }}">{{ tx.get_status_display }}</span></td><td>{{ tx.created_at|date:"M j, Y" }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}
+  <div class="ms-empty"><span>↗</span><b>No recent transactions</b><p>Your transaction activity will appear here.</p></div>
+  {% endif %}
+</section>
+{% endblock %}
