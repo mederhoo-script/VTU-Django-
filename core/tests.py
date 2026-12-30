@@ -17,16 +17,45 @@ class SecretEncryptionTests(TestCase):
 
 
 class AuthenticationFlowTests(TestCase):
+    def test_fresh_install_home_redirects_to_first_admin_setup(self):
+        response = self.client.get(reverse("landing"))
+        self.assertRedirects(response, reverse("initial_setup"))
+
     def test_dashboard_requires_login(self):
         response = self.client.get(reverse("dashboard"))
         self.assertEqual(response.status_code, 302)
         self.assertIn(reverse("login"), response.url)
 
-    def test_register_page_loads(self):
+    def test_services_and_transactions_require_login(self):
+        for route_name in ("services", "transactions"):
+            response = self.client.get(reverse(route_name))
+            self.assertEqual(response.status_code, 302)
+            self.assertIn(reverse("login"), response.url)
+
+    def test_public_landing_loads_after_initial_admin_exists(self):
+        get_user_model().objects.create_superuser(
+            username="site-owner", email="owner@example.com", password="StrongPass!9274"
+        )
+        response = self.client.get(reverse("landing"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Create an account")
+        self.assertContains(response, "Sign in")
+
+    def test_register_page_loads_after_initial_admin_exists(self):
+        get_user_model().objects.create_superuser(
+            username="site-owner", email="owner@example.com", password="StrongPass!9274"
+        )
         response = self.client.get(reverse("register"))
         self.assertEqual(response.status_code, 200)
 
+    def test_public_registration_is_blocked_before_first_admin_setup(self):
+        response = self.client.get(reverse("register"))
+        self.assertRedirects(response, reverse("initial_setup"))
+
     def test_public_registration_never_creates_staff_or_superuser(self):
+        get_user_model().objects.create_superuser(
+            username="site-owner", email="owner@example.com", password="StrongPass!9274"
+        )
         response = self.client.post(reverse("register"), {
             "username": "ordinary-customer",
             "password1": "StrongPass!9274",
