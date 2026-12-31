@@ -4,10 +4,10 @@
 <main class="auth-screen">
   <a class="auth-back" href="{% url 'landing' %}">← <span>Back to home</span></a>
   <section class="auth-layout">
-    <div class="auth-aside"><span class="auth-aside-kicker">GET STARTED IN A FEW STEPS</span><h1>Your services,<br><span>closer than ever.</span></h1><p>Create your account to access the services offered by {{ business_profile.business_name|default:"this business" }}.</p><div class="auth-aside-points"><span>✓ Simple account setup</span><span>✓ Track your transactions</span><span>✓ Access services from your phone</span></div></div>
+    <div class="auth-aside"><span class="auth-aside-kicker">GET STARTED IN A FEW STEPS</span><h1>Your services,<br><span>closer than ever.</span></h1><p>Create a customer profile for {{ business_profile.business_name|default:"this business" }}. You can update your details later.</p><div class="auth-aside-points"><span>✓ Simple account setup</span><span>✓ Track your transactions</span><span>✓ Access services from your phone</span></div></div>
     <section class="auth-card auth-card-modern">
       <a class="brand auth-brand" href="{% url 'landing' %}">{% if business_profile.logo_url %}<img class="logo brand-image" src="{{ business_profile.logo_url }}" alt="{{ business_profile.business_name }} logo">{% else %}<span class="logo">{{ business_profile.business_name|default:"V"|first|upper }}</span>{% endif %}<span><b>{{ business_profile.business_name|default:"Your VTU" }}</b><small>{{ business_profile.tagline|default:"VTU PLATFORM" }}</small></span></a>
-      <small class="eyebrow">NEW CUSTOMER</small><h2>Create your account</h2><p class="muted auth-intro">A few details and you're ready to get started.</p>
+      <small class="eyebrow">NEW CUSTOMER</small><h2>Create your account</h2><p class="muted auth-intro">Add your details and create a secure password to get started.</p>
       {% if form.non_field_errors %}<div class="auth-errors">{{ form.non_field_errors }}</div>{% endif %}
       <form method="post" class="auth-form" novalidate>{% csrf_token %}
         {% for field in form %}<label class="auth-field" for="{{ field.id_for_label }}"><span>{{ field.label }}</span>{{ field }}{% if field.help_text %}<small class="auth-help">{{ field.help_text|safe }}</small>{% endif %}{% if field.errors %}<small class="field-error">{{ field.errors|striptags }}</small>{% endif %}</label>{% endfor %}
