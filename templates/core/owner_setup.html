@@ -1,40 +1,33 @@
 {% extends "base.html" %}
-{% block title %}Business setup{% endblock %}
+{% block title %}Business setup · {{ business_profile.business_name|default:"Your VTU" }}{% endblock %}
 {% block page_title %}Business setup{% endblock %}
 {% block content %}
-<section class="welcome">
-  <div><p class="muted">Set up the identity customers see when they visit your VTU website.</p><h2>Make this platform yours.</h2></div>
-  <a class="btn secondary" href="{% url 'admin:index' %}">Manage customers →</a>
-</section>
+<section class="page-intro owner-intro"><div><span class="home-section-kicker">OWNER WORKSPACE</span><h2>Make this platform yours.</h2><p>Set up the brand and service connection customers will use on this installation.</p></div><a class="btn secondary" href="{% url 'admin:index' %}">Manage customers →</a></section>
 <div class="setup-grid">
-  <section class="panel settings">
-    <small class="eyebrow">STEP 1 · BUSINESS IDENTITY</small>
-    <h3>Brand and support details</h3>
-    <p class="muted">These settings affect only this installation. You can change them whenever you need.</p>
+  <section class="panel settings owner-form-panel">
+    <div class="profile-form-heading"><div><small class="eyebrow">STEP 1 · BUSINESS IDENTITY</small><h3>Brand and support details</h3><p class="muted">These settings affect only this installation. You can update them at any time.</p></div><span class="profile-edit-mark">✦</span></div>
+    {% if form.non_field_errors %}<div class="auth-errors">{{ form.non_field_errors }}</div>{% endif %}
     <form method="post">
       {% csrf_token %}
       {% for field in form %}
         {% if field.name != "api_key" %}
-          <label>{{ field.label }}{{ field }}{% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</label>
+          <label>{{ field.label }}{{ field }}{% if field.help_text %}<small class="form-help">{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</label>
         {% endif %}
       {% endfor %}
       <div class="form-divider"></div>
-      <small class="eyebrow">STEP 2 · MEDERSUB ENGINE</small>
-      <label>MederSub v1 API key {{ form.api_key }}<small class="muted">{% if api_connected %}A key is already saved. Leave this empty to keep it. Enter a new key only to replace it.{% else %}Enter the API key belonging to this business owner's MederSub account. It is encrypted and never shown again.{% endif %}</small>{% for error in form.api_key.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</label>
-      <button class="btn primary" type="submit">Save business settings →</button>
+      <div class="owner-api-heading"><small class="eyebrow">STEP 2 · MEDERSUB ENGINE</small><span class="api-connection-state {% if api_connected %}connected{% else %}disconnected{% endif %}">{% if api_connected %}Connected configuration{% else %}Not connected{% endif %}</span></div>
+      <label>MederSub v1 API key {{ form.api_key }}<small class="form-help">{% if api_connected %}A key is already saved. Leave this empty to keep it. Enter a new key only to replace it.{% else %}Enter the API key belonging to this business owner's MederSub account. It is encrypted and never shown again.{% endif %}</small>{% for error in form.api_key.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</label>
+      <button class="btn primary" type="submit">Save business settings <span>→</span></button>
     </form>
   </section>
   <aside class="panel setup-progress">
-    <small class="eyebrow">SETUP CHECKLIST</small>
-    <h3>Ready your business</h3>
+    <small class="eyebrow">SETUP CHECKLIST</small><h3>Ready your business</h3><p class="muted">Complete these steps before inviting customers.</p>
     <div class="check-row"><span class="check-icon">✓</span><div><b>Administrator created</b><small>Your owner account is active.</small></div></div>
     <div class="check-row"><span class="check-icon">✓</span><div><b>Private installation</b><small>Your customer records are isolated.</small></div></div>
-    <div class="check-row"><span class="check-icon {% if not business_profile %}pending{% endif %}">{% if business_profile %}✓{% else %}3{% endif %}</span><div><b>Business identity</b><small>{% if business_profile %}Brand settings saved.{% else %}Add your name and support details.{% endif %}</small></div></div>
+    <div class="check-row"><span class="check-icon {% if not profile_complete %}pending{% endif %}">{% if profile_complete %}✓{% else %}3{% endif %}</span><div><b>Business identity</b><small>{% if profile_complete %}Business name, tagline and support contact saved.{% else %}Add your name, tagline and at least one support contact.{% endif %}</small></div></div>
     <div class="check-row"><span class="check-icon {% if not api_connected %}pending{% endif %}">{% if api_connected %}✓{% else %}4{% endif %}</span><div><b>MederSub connection</b><small>{% if api_connected %}API key saved securely.{% else %}Connect your own MederSub profile.{% endif %}</small></div></div>
-    {% if api_connected %}
-      <form method="post" class="test-connection">{% csrf_token %}<input type="hidden" name="action" value="test_connection"><button class="btn secondary full" type="submit">Test API connection ↗</button></form>
-    {% endif %}
-    <div class="notice"><b>Important</b><span>Your MederSub API key uses the owner's MederSub wallet. Customers of this website do not need their own MederSub accounts. Purchases remain disabled until customer funding and wallet accounting are completed.</span></div>
+    {% if api_connected %}<form method="post" class="test-connection">{% csrf_token %}<input type="hidden" name="action" value="test_connection"><button class="btn secondary full" type="submit">Test API connection ↗</button></form>{% endif %}
+    <div class="notice"><b>Wallet separation</b><span>The API key uses the owner's MederSub wallet. Customers' balances and funding are separate. Purchases stay disabled until customer funding and wallet accounting are completed.</span></div>
   </aside>
 </div>
 {% endblock %}
