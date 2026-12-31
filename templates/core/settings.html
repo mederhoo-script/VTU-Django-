@@ -2,13 +2,22 @@
 {% block title %}Settings · {{ business_profile.business_name|default:"Your VTU" }}{% endblock %}
 {% block page_title %}Settings{% endblock %}
 {% block content %}
-<section class="welcome"><div><p class="muted">Keep your account secure by updating your password.</p><h2>Security settings</h2></div></section>
-<section class="panel settings profile-panel">
-  <small class="eyebrow">ACCOUNT SECURITY</small>
-  <h3>Change password</h3>
-  <form method="post">{% csrf_token %}
-    {{ form.as_p }}
-    <button class="btn primary" type="submit">Update password →</button>
-  </form>
-</section>
+<section class="page-intro"><div><span class="home-section-kicker">ACCOUNT PREFERENCES</span><h2>Security settings</h2><p>Protect your account by keeping your password private and up to date.</p></div></section>
+<div class="settings-layout">
+  <section class="panel settings password-panel">
+    <div class="profile-form-heading"><div><small class="eyebrow">ACCOUNT SECURITY</small><h3>Change password</h3><p class="muted">Choose a password you have not used on another website.</p></div><span class="profile-edit-mark">⌑</span></div>
+    {% if form.non_field_errors %}<div class="auth-errors">{{ form.non_field_errors }}</div>{% endif %}
+    <form method="post">{% csrf_token %}
+      {% for field in form %}
+        <label for="{{ field.id_for_label }}"><span>{{ field.label }}</span>{{ field }}{% if field.help_text %}<small class="form-help">{{ field.help_text|safe }}</small>{% endif %}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</label>
+      {% endfor %}
+      <button class="btn primary" type="submit">Update password <span>→</span></button>
+    </form>
+  </section>
+  <aside class="panel password-tips">
+    <span class="password-tips-icon">✓</span><h3>A stronger password</h3><p>These simple habits help keep your account safer.</p>
+    <ul><li>Use at least 12 characters.</li><li>Combine words with numbers or symbols.</li><li>Avoid names, birthdays and easy guesses.</li><li>Never reuse your password on other sites.</li></ul>
+    <div class="security-reminder"><b>Remember</b><span>We will never ask you to send your password through WhatsApp, email or a phone call.</span></div>
+  </aside>
+</div>
 {% endblock %}
