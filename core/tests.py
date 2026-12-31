@@ -300,3 +300,58 @@ class DashboardThemeOwnerSelectionTests(TestCase):
         self.assertEqual(response.status_code, 302)
         profile = BusinessProfile.objects.get(pk=1)
         self.assertEqual(profile.dashboard_theme, BusinessProfile.DashboardTheme.MODERN)
+
+
+class TransactionHistoryExperienceTests(TestCase):
+    def setUp(self):
+        from .models import Transaction
+
+        self.user = get_user_model().objects.create_user(
+            username="history-customer",
+            email="history@example.com",
+            password="StrongPass!9274",
+        )
+        self.client.force_login(self.user)
+        self.successful = Transaction.objects.create(
+            user=self.user, reference="TX-SUCCESS-001", service="data",
+            description="MTN 2GB plan", amount="500.00", status="success",
+        )
+        Transaction.objects.create(
+            user=self.user, reference="TX-PENDING-001", service="airtime",
+            description="Airtime top-up", amount="200.00", status="pending",
+        )
+        Transaction.objects.create(
+            user=self.user, reference="TX-FAILED-001", service="data",
+            description="Airtel 1GB plan", amount="300.00", status="failed",
+        )
+
+    def test_history_shows_user_only_summary_and_filters(self):
+        response = self.client.get(reverse("transactions"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Transaction history")
+        self.assertEqual(response.context["transaction_total"], 3)
+        self.assertEqual(response.context["transaction_successful"], 1)
+        self.assertEqual(response.context["transaction_pending"], 1)
+        self.assertEqual(response.context["transaction_failed"], 1)
+
+    def test_history_filters_by_status(self):
+        response = self.client.get(reverse("transactions"), {"status": "success"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["filtered_count"], 1)
+        self.assertEqual(response.context["transactions"][0].reference, "TX-SUCCESS-001")
+
+    def test_history_searches_reference_service_and_description(self):
+        response = self.client.get(reverse("transactions"), {"q": "MTN 2GB"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["filtered_count"], 1)
+        self.assertEqual(response.context["transactions"][0].reference, "TX-SUCCESS-001")
+
+    def test_history_filters_by_service(self):
+        response = self.client.get(reverse("transactions"), {"service": "airtime"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["filtered_count"], 1)
+        self.assertEqual(response.context["transactions"][0].reference, "TX-PENDING-001")
