@@ -7,6 +7,12 @@ Captured from the live Medersub platform on 2026-12-31 using the dedicated QA ac
 - The test account's virtual bank account number was blurred where it appeared.
 - Personal and financial values in admin screenshots were blurred to keep the repository reference focused on layout and UI structure.
 
+## Public page
+
+| Page | Live route | Screenshot |
+|---|---|---|
+| public-landing | `/` | [public-landing.jpg](public-landing.jpg) |
+
 ## Customer-facing pages
 
 | Page | Live route | Screenshot |
