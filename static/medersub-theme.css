@@ -70,3 +70,18 @@
 .theme-medersub .text-link,.theme-medersub .profile-security-link>a,
 .theme-medersub .transaction-pagination a,.theme-medersub .home-section-head>a{color:#c20a5a}
 .theme-medersub .filter-apply:hover{filter:brightness(.94)}
+
+/* Use a darker accessible tint of each tenant's chosen primary colour for text/buttons. */
+.theme-medersub .primary,.theme-medersub .filter-apply{
+  background:color-mix(in srgb,var(--pink) 82%,#000);
+  color:#fff;
+}
+.theme-medersub .mobile-bottom-nav a.active{
+  background:color-mix(in srgb,var(--pink) 8%,#fff);
+  color:color-mix(in srgb,var(--pink) 75%,#000);
+}
+.theme-medersub .text-link,.theme-medersub .profile-security-link>a,
+.theme-medersub .transaction-pagination a,.theme-medersub .home-section-head>a,
+.theme-medersub .ms-section-heading>a{
+  color:color-mix(in srgb,var(--pink) 75%,#000);
+}
