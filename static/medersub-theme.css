@@ -58,3 +58,8 @@
   /* The themed content gutter is 14px, so the sticky header must bleed by 14px too. */
   .theme-medersub .topbar{margin-left:-14px;margin-right:-14px}
 }
+
+/* Contrast overrides are repeated here because this theme stylesheet loads last. */
+.ms-eyebrow{color:#64748b}
+.ms-welcome p,.ms-service small{color:#64748b}
+.ms-section-heading>a{color:#c20a5a}
