@@ -2,7 +2,7 @@
 {% block title %}Services · {{ business_profile.business_name|default:"Your VTU" }}{% endblock %}
 {% block page_title %}Services{% endblock %}
 {% block content %}
-<section class="page-intro services-page-intro"><div><span class="home-section-kicker">YOUR DIGITAL SERVICES</span><h2>What do you need today?</h2><p>Explore the services supported by this platform. Purchases will be enabled when customer wallet safeguards are ready.</p></div><span class="catalog-live">{% if catalog %}● LIVE CATALOGUE{% else %}○ CATALOGUE STATUS{% endif %}</span></section>
+<section class="page-intro services-page-intro"><div><span class="home-section-kicker">YOUR VTU SERVICES</span><h2>What do you need today?</h2><p>Explore the services supported by this platform. Purchases will be enabled when customer wallet safeguards are ready.</p></div><span class="catalog-live">{% if catalog %}● LIVE CATALOGUE{% else %}○ CATALOGUE STATUS{% endif %}</span></section>
 {% if catalog_error %}<div class="notice error-notice"><b>We couldn't refresh the catalogue</b><span>{{ catalog_error }} Your account and existing transaction history are unaffected. Please try again shortly.</span></div>{% endif %}
 
 <section class="service-directory-grid" aria-label="Service categories">
@@ -11,12 +11,12 @@
   <article class="service-directory-card"><span class="service-directory-icon service-tv" aria-hidden="true">▣</span><div><b>TV subscription</b><small>Cable services</small></div><strong>{% if catalog %}{{ catalog_counts.cablePlans|default:0 }}{% else %}—{% endif %}</strong></article>
   <article class="service-directory-card"><span class="service-directory-icon service-power" aria-hidden="true">ϟ</span><div><b>Electricity</b><small>Utility payments</small></div><strong>{% if catalog %}{{ catalog_counts.electricity|default:0 }}{% else %}—{% endif %}</strong></article>
   <article class="service-directory-card"><span class="service-directory-icon service-education" aria-hidden="true">▧</span><div><b>Education</b><small>Exam and education pins</small></div><strong>{% if catalog %}{{ catalog_counts.education|default:0 }}{% else %}—{% endif %}</strong></article>
-  <article class="service-directory-card"><span class="service-directory-icon service-pin" aria-hidden="true">⌁</span><div><b>Recharge PINs</b><small>Digital vouchers</small></div><strong>{% if catalog %}{{ catalog_counts.rechargePinPlans|default:0 }}{% else %}—{% endif %}</strong></article>
+  <article class="service-directory-card"><span class="service-directory-icon service-pin" aria-hidden="true">⌁</span><div><b>Recharge PINs</b><small>Airtime PIN vouchers</small></div><strong>{% if catalog %}{{ catalog_counts.rechargePinPlans|default:0 }}{% else %}—{% endif %}</strong></article>
 </section>
 
 {% if catalog %}
 <section class="panel catalogue-panel" id="data-catalogue">
-  <div class="panel-head catalogue-title-row"><div><small class="eyebrow">LIVE PLAN PREVIEW</small><h3>Available data plans</h3><p class="muted">Browse network, bundle size, plan type, validity and listed price.</p></div><span class="catalogue-count">{{ catalog_counts.dataPlans }} plans</span></div>
+  <div class="panel-head catalogue-title-row"><div><small class="eyebrow">DATA PLAN PREVIEW</small><h3>Available data plans</h3><p class="muted">Browse network, bundle size, plan type, validity and listed price.</p></div><span class="catalogue-count">{{ catalog_counts.dataPlans }} plans</span></div>
   {% if data_plans %}
   <div class="table-scroll catalogue-desktop"><table><thead><tr><th>NETWORK</th><th>PLAN</th><th>TYPE</th><th>VALIDITY</th><th>PRICE</th></tr></thead><tbody>{% for plan in data_plans %}<tr><td><span class="network-name">{{ plan.network }}</span></td><td>{{ plan.dataPlan }}</td><td>{{ plan.dataType }}</td><td>{{ plan.validity }}</td><td class="plan-price">₦{{ plan.amount }}</td></tr>{% endfor %}</tbody></table></div>
   <div class="catalogue-mobile-list">{% for plan in data_plans %}<article class="catalogue-plan-card"><div class="catalogue-plan-top"><span class="network-chip">{{ plan.network }}</span><span class="plan-price">₦{{ plan.amount }}</span></div><b>{{ plan.dataPlan }}</b><div class="catalogue-plan-meta"><span>{{ plan.dataType }}</span><span>{{ plan.validity }}</span></div></article>{% endfor %}</div>
