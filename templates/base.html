@@ -53,11 +53,11 @@
     </main>
   </div>
   <nav class="mobile-bottom-nav{% if user.is_staff %} has-owner{% endif %}" aria-label="Main navigation">
-    <a class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}><span>⌂</span><span>Home</span></a>
-    <a class="{% if request.resolver_match.url_name == 'services' %}active{% endif %}" href="{% url 'services' %}" {% if request.resolver_match.url_name == 'services' %}aria-current="page"{% endif %}><span>◈</span><span>Services</span></a>
-    <a class="{% if request.resolver_match.url_name == 'transactions' %}active{% endif %}" href="{% url 'transactions' %}" {% if request.resolver_match.url_name == 'transactions' %}aria-current="page"{% endif %}><span>↗</span><span>Activity</span></a>
-    <a class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}" href="{% url 'profile' %}" {% if request.resolver_match.url_name == 'profile' %}aria-current="page"{% endif %}><span>◉</span><span>Profile</span></a>
-    {% if user.is_staff %}<a class="{% if request.resolver_match.url_name == 'owner_setup' or request.resolver_match.url_name == 'api_settings' %}active{% endif %}" href="{% url 'owner_setup' %}"><span>⚙</span><span>Business</span></a>{% endif %}
+    <a class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}><span aria-hidden="true">⌂</span><span>Home</span></a>
+    <a class="{% if request.resolver_match.url_name == 'services' %}active{% endif %}" href="{% url 'services' %}" {% if request.resolver_match.url_name == 'services' %}aria-current="page"{% endif %}><span aria-hidden="true">◈</span><span>Services</span></a>
+    <a class="{% if request.resolver_match.url_name == 'transactions' %}active{% endif %}" href="{% url 'transactions' %}" {% if request.resolver_match.url_name == 'transactions' %}aria-current="page"{% endif %}><span aria-hidden="true">↗</span><span>Activity</span></a>
+    <a class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}" href="{% url 'profile' %}" {% if request.resolver_match.url_name == 'profile' %}aria-current="page"{% endif %}><span aria-hidden="true">◉</span><span>Profile</span></a>
+    {% if user.is_staff %}<a class="{% if request.resolver_match.url_name == 'owner_setup' or request.resolver_match.url_name == 'api_settings' %}active{% endif %}" href="{% url 'owner_setup' %}"><span aria-hidden="true">⚙</span><span>Business</span></a>{% endif %}
   </nav>
 {% else %}
   {% block auth_content %}{% endblock %}
