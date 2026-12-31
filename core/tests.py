@@ -355,3 +355,44 @@ class TransactionHistoryExperienceTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context["filtered_count"], 1)
         self.assertEqual(response.context["transactions"][0].reference, "TX-PENDING-001")
+
+
+class CustomerRegistrationProfileTests(TestCase):
+    def test_registration_saves_optional_customer_profile_details(self):
+        get_user_model().objects.create_superuser(
+            username="registration-owner",
+            email="owner@example.com",
+            password="StrongPass!9274",
+        )
+        response = self.client.post(reverse("register"), {
+            "first_name": "Test",
+            "last_name": "Customer",
+            "email": "test.customer@example.com",
+            "username": "profile-customer",
+            "password1": "StrongPass!9274",
+            "password2": "StrongPass!9274",
+        })
+
+        self.assertRedirects(response, reverse("dashboard"))
+        customer = get_user_model().objects.get(username="profile-customer")
+        self.assertFalse(customer.is_staff)
+        self.assertFalse(customer.is_superuser)
+        self.assertEqual(customer.first_name, "Test")
+        self.assertEqual(customer.last_name, "Customer")
+        self.assertEqual(customer.email, "test.customer@example.com")
+
+    def test_registration_still_allows_existing_minimal_form_submissions(self):
+        get_user_model().objects.create_superuser(
+            username="minimal-registration-owner",
+            email="owner@example.com",
+            password="StrongPass!9274",
+        )
+        response = self.client.post(reverse("register"), {
+            "username": "minimal-customer",
+            "password1": "StrongPass!9274",
+            "password2": "StrongPass!9274",
+        })
+
+        self.assertRedirects(response, reverse("dashboard"))
+        customer = get_user_model().objects.get(username="minimal-customer")
+        self.assertEqual(customer.email, "")
