@@ -301,3 +301,9 @@ footer{color:#99a4b5}
 .auth-field input::placeholder{color:#64748b}
 @media(max-width:760px){.auth-card-title{font-size:24px}}
 @media(max-width:390px){.auth-card-title{font-size:22px}}
+
+.auth-aside h2,.setup-auth-intro h2{
+  margin:18px 0 14px;color:#17243b;
+  font:800 clamp(34px,4.5vw,53px)/1.12 Manrope;letter-spacing:-1.6px
+}
+.auth-aside h2 span,.setup-auth-intro h2 span{color:color-mix(in srgb,var(--pink) 75%,#000)}
