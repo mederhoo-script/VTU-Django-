@@ -307,3 +307,8 @@ footer{color:#99a4b5}
   font:800 clamp(34px,4.5vw,53px)/1.12 Manrope;letter-spacing:-1.6px
 }
 .auth-aside h2 span,.setup-auth-intro h2 span{color:color-mix(in srgb,var(--pink) 75%,#000)}
+
+/* Public landing copy remains comfortably readable on the light hero and feature cards. */
+.public-page .public-hero>div>p,.public-page .benefit-card p,
+.public-page .phone-top>b,.public-page .phone-top>span,
+.public-page footer span{color:#64748b}
