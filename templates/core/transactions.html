@@ -50,7 +50,7 @@
     <div class="transaction-empty">
       <span class="transaction-empty-icon">↗</span>
       {% if transaction_total %}
-        <h3>No matching transactions</h3><p>Try changing your search or filters. Your transaction records are still محفوظ.</p><a href="{% url 'transactions' %}">Clear all filters</a>
+        <h3>No matching transactions</h3><p>Try changing your search or filters. Your transaction records are still available.</p><a href="{% url 'transactions' %}">Clear all filters</a>
       {% else %}
         <h3>No transaction history yet</h3><p>When you use an available service, its reference, amount and status will appear here.</p><a href="{% url 'services' %}">Explore services →</a>
       {% endif %}
