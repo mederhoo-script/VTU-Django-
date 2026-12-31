@@ -63,3 +63,10 @@
 .ms-eyebrow{color:#64748b}
 .ms-welcome p,.ms-service small{color:#64748b}
 .ms-section-heading>a{color:#c20a5a}
+
+/* Carry the selected MederSub-inspired accent consistently across every page. */
+.theme-medersub .primary,.theme-medersub .filter-apply{background:var(--pink);box-shadow:0 7px 18px color-mix(in srgb,var(--pink) 18%,transparent)}
+.theme-medersub .mobile-bottom-nav a.active{background:#fff0f6;color:var(--pink)}
+.theme-medersub .text-link,.theme-medersub .profile-security-link>a,
+.theme-medersub .transaction-pagination a,.theme-medersub .home-section-head>a{color:#c20a5a}
+.theme-medersub .filter-apply:hover{filter:brightness(.94)}
