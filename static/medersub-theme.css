@@ -90,3 +90,55 @@
 .ms-wallet-label,.ms-wallet-card>p,.ms-wallet-note{color:#fff}
 .ms-wallet-status,.ms-wallet-disabled{background:rgba(0,0,0,.18);color:#fff}
 .ms-empty p{color:#64748b}
+
+
+/* Dashboard reference pass: blue wallet panel and compact icon-first services. */
+.theme-medersub .ms-wallet-card{
+  background:linear-gradient(112deg,#1555e9 0%,#2168f2 58%,#287af5 100%);
+  box-shadow:0 12px 28px rgba(32,99,235,.17);
+}
+.theme-medersub .ms-wallet-card:after{border-color:rgba(255,255,255,.16)}
+.theme-medersub .ms-service-grid{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;
+  margin:0 0 27px;
+}
+.theme-medersub .ms-service{
+  min-height:98px;
+  align-items:center;
+  justify-content:center;
+  padding:9px 5px;
+  border:1px solid transparent;
+  border-radius:15px;
+  background:transparent;
+  box-shadow:none;
+  text-align:center;
+}
+.theme-medersub .ms-service:hover{
+  transform:translateY(-2px);
+  border-color:#e7edf7;
+  background:#fff;
+  box-shadow:0 8px 22px rgba(30,45,70,.055);
+}
+.theme-medersub .ms-service-icon{
+  width:44px;
+  height:44px;
+  margin:0 0 8px;
+  border-radius:50%;
+  font-size:18px;
+}
+.theme-medersub .ms-service b{font-size:11px;line-height:1.35}
+.theme-medersub .ms-service small,.theme-medersub .ms-arrow{display:none}
+.theme-medersub .ms-section-heading h3{font-size:16px}
+.theme-medersub .ms-activity{background:#fff}
+@media(max-width:760px){
+  .theme-medersub .ms-service-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:22px}
+  .theme-medersub .ms-service{min-height:84px;padding:7px 2px;border-radius:12px}
+  .theme-medersub .ms-service-icon{width:37px;height:37px;margin-bottom:7px;font-size:16px}
+  .theme-medersub .ms-service b{font-size:9px}
+  .theme-medersub .ms-wallet-card{background:linear-gradient(112deg,#1555e9 0%,#2168f2 58%,#287af5 100%)}
+}
+@media(max-width:350px){
+  .theme-medersub .ms-service-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .theme-medersub .ms-service b{font-size:10px}
+}
