@@ -248,3 +248,15 @@ footer{color:#99a4b5}
  .mobile-bottom-nav.has-owner{grid-template-columns:repeat(5,minmax(0,1fr))}
 }
 @media(prefers-reduced-motion:reduce){.home-service-card:hover,.ms-service:hover{transform:none}}
+
+
+/* Respect each installation's chosen brand colour on public and auth actions */
+.auth-screen .primary,.public-page .primary{background:var(--pink);box-shadow:0 7px 18px color-mix(in srgb,var(--pink) 18%,transparent)}
+.public-page .public-kicker{background:color-mix(in srgb,var(--pink) 8%,white);color:var(--pink)}
+.public-page .public-hero h1 span{color:var(--pink)}
+.public-page .phone-balance{background:linear-gradient(120deg,var(--pink),var(--blue))}
+.public-page .benefit-icon{background:color-mix(in srgb,var(--pink) 8%,white);color:var(--pink)}
+.auth-aside h1 span,.setup-auth-intro h1 span{color:var(--pink)}
+.auth-aside-kicker{color:var(--blue)}
+.auth-field input:focus,.settings input:focus,.settings select:focus{border-color:var(--pink);box-shadow:0 0 0 3px color-mix(in srgb,var(--pink) 9%,transparent)}
+.btn:focus-visible,.filter-apply:focus-visible,.filter-clear:focus-visible,.transaction-pagination a:focus-visible{outline:3px solid color-mix(in srgb,var(--pink) 25%,transparent);outline-offset:2px}
