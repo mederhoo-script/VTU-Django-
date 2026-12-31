@@ -34,7 +34,7 @@
     <div class="transaction-mobile-list">
       {% for tx in transactions %}
       <article class="transaction-mobile-card">
-        <div class="transaction-mobile-top"><span class="transaction-service-mark">{{ tx.service|first|upper }}</span><div><b>{{ tx.service|title }}</b><small>{{ tx.created_at|date:"M j, Y · H:i" }}</small></div><span class="pill {{ tx.status }}">{{ tx.get_status_display }}</span></div>
+        <div class="transaction-mobile-top"><span class="transaction-service-mark" aria-hidden="true">{{ tx.service|first|upper }}</span><div><b>{{ tx.service|title }}</b><small>{{ tx.created_at|date:"M j, Y · H:i" }}</small></div><span class="pill {{ tx.status }}">{{ tx.get_status_display }}</span></div>
         <div class="transaction-mobile-description">{{ tx.description|default:"Service transaction" }}</div>
         <div class="transaction-mobile-bottom"><span>₦{{ tx.amount|floatformat:2 }}</span><small>Ref: {{ tx.reference }}</small></div>
       </article>
@@ -48,7 +48,7 @@
     {% endif %}
   {% else %}
     <div class="transaction-empty">
-      <span class="transaction-empty-icon">↗</span>
+      <span class="transaction-empty-icon" aria-hidden="true">↗</span>
       {% if transaction_total %}
         <h3>No matching transactions</h3><p>Try changing your search or filters. Your transaction records are still available.</p><a href="{% url 'transactions' %}">Clear all filters</a>
       {% else %}
