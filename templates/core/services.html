@@ -6,12 +6,12 @@
 {% if catalog_error %}<div class="notice error-notice"><b>We couldn't refresh the catalogue</b><span>{{ catalog_error }} Your account and existing transaction history are unaffected. Please try again shortly.</span></div>{% endif %}
 
 <section class="service-directory-grid" aria-label="Service categories">
-  <article class="service-directory-card"><span class="service-directory-icon service-airtime">▰</span><div><b>Airtime</b><small>Mobile top-ups</small></div><strong>{% if catalog %}{{ catalog_counts.airtime|default:0 }}{% else %}—{% endif %}</strong></article>
-  <article class="service-directory-card"><span class="service-directory-icon service-data">◉</span><div><b>Data bundles</b><small>Mobile internet</small></div><strong>{% if catalog %}{{ catalog_counts.dataPlans|default:0 }}{% else %}—{% endif %}</strong></article>
-  <article class="service-directory-card"><span class="service-directory-icon service-tv">▣</span><div><b>TV subscription</b><small>Cable services</small></div><strong>{% if catalog %}{{ catalog_counts.cablePlans|default:0 }}{% else %}—{% endif %}</strong></article>
-  <article class="service-directory-card"><span class="service-directory-icon service-power">ϟ</span><div><b>Electricity</b><small>Utility payments</small></div><strong>{% if catalog %}{{ catalog_counts.electricity|default:0 }}{% else %}—{% endif %}</strong></article>
-  <article class="service-directory-card"><span class="service-directory-icon service-education">▧</span><div><b>Education</b><small>Exam and education pins</small></div><strong>{% if catalog %}{{ catalog_counts.education|default:0 }}{% else %}—{% endif %}</strong></article>
-  <article class="service-directory-card"><span class="service-directory-icon service-pin">⌁</span><div><b>Recharge PINs</b><small>Digital vouchers</small></div><strong>{% if catalog %}{{ catalog_counts.rechargePinPlans|default:0 }}{% else %}—{% endif %}</strong></article>
+  <article class="service-directory-card"><span class="service-directory-icon service-airtime" aria-hidden="true">▰</span><div><b>Airtime</b><small>Mobile top-ups</small></div><strong>{% if catalog %}{{ catalog_counts.airtime|default:0 }}{% else %}—{% endif %}</strong></article>
+  <article class="service-directory-card"><span class="service-directory-icon service-data" aria-hidden="true">◉</span><div><b>Data bundles</b><small>Mobile internet</small></div><strong>{% if catalog %}{{ catalog_counts.dataPlans|default:0 }}{% else %}—{% endif %}</strong></article>
+  <article class="service-directory-card"><span class="service-directory-icon service-tv" aria-hidden="true">▣</span><div><b>TV subscription</b><small>Cable services</small></div><strong>{% if catalog %}{{ catalog_counts.cablePlans|default:0 }}{% else %}—{% endif %}</strong></article>
+  <article class="service-directory-card"><span class="service-directory-icon service-power" aria-hidden="true">ϟ</span><div><b>Electricity</b><small>Utility payments</small></div><strong>{% if catalog %}{{ catalog_counts.electricity|default:0 }}{% else %}—{% endif %}</strong></article>
+  <article class="service-directory-card"><span class="service-directory-icon service-education" aria-hidden="true">▧</span><div><b>Education</b><small>Exam and education pins</small></div><strong>{% if catalog %}{{ catalog_counts.education|default:0 }}{% else %}—{% endif %}</strong></article>
+  <article class="service-directory-card"><span class="service-directory-icon service-pin" aria-hidden="true">⌁</span><div><b>Recharge PINs</b><small>Digital vouchers</small></div><strong>{% if catalog %}{{ catalog_counts.rechargePinPlans|default:0 }}{% else %}—{% endif %}</strong></article>
 </section>
 
 {% if catalog %}
