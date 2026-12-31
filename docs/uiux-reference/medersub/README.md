@@ -1,13 +1,13 @@
 # Medersub UI/UX reference screenshots
 
-Captured on 2026-12-31 from the live Medersub platform using its QA customer account. These screenshots are visual references for the first selectable Django VTU theme; they are not Django templates and should not be copied as backend behavior.
+Captured from the live Medersub platform on 2026-12-31 using the dedicated QA account `test@medersub.com`. These screenshots are reference material for the first selectable Django VTU theme; they are not Django templates and do not define Django backend behavior.
 
 ## Capture safety
-- No purchases, deposits, transfers, withdrawals, or account changes were made.
-- The QA account's virtual bank account number was blurred in screenshots where it appeared.
-- Screenshots represent the customer-facing experience. Admin-only pages are not included because the QA account has not yet been granted admin access.
+- No purchases, deposits, transfers, withdrawals, or account changes were made during screenshot capture.
+- The test account's virtual bank account number was blurred where it appeared.
+- Personal and financial values in admin screenshots were blurred to keep the repository reference focused on layout and UI structure.
 
-## Screenshots
+## Customer-facing pages
 
 | Page | Live route | Screenshot |
 |---|---|---|
@@ -32,5 +32,23 @@ Captured on 2026-12-31 from the live Medersub platform using its QA customer acc
 | digital-pro-accounts | `/dashboard/digital-products?search=Pro` | [digital-pro-accounts.jpg](digital-pro-accounts.jpg) |
 | digital-microsoft-365 | `/dashboard/digital-products?search=Microsoft` | [digital-microsoft-365.jpg](digital-microsoft-365.jpg) |
 
+## Admin pages
+
+| Page | Live route | Screenshot |
+|---|---|---|
+| admin-overview | `/admin` | [admin-overview.jpg](admin-overview.jpg) |
+| admin-users | `/admin/users` | [admin-users.jpg](admin-users.jpg) |
+| admin-telegram | `/admin/telegram-users` | [admin-telegram.jpg](admin-telegram.jpg) |
+| admin-rewards | `/admin/rewards` | [admin-rewards.jpg](admin-rewards.jpg) |
+| admin-services | `/admin/services` | [admin-services.jpg](admin-services.jpg) |
+| admin-transactions | `/admin/transactions` | [admin-transactions.jpg](admin-transactions.jpg) |
+| admin-wallet-adjustments | `/admin/wallet-adjustments` | [admin-wallet-adjustments.jpg](admin-wallet-adjustments.jpg) |
+| admin-billstack | `/admin/settings/billstack` | [admin-billstack.jpg](admin-billstack.jpg) |
+| admin-supplier-prices | `/admin/supplier-prices` | [admin-supplier-prices.jpg](admin-supplier-prices.jpg) |
+| admin-ahm7-orders | `/admin/ahm7/orders` | [admin-ahm7-orders.jpg](admin-ahm7-orders.jpg) |
+| admin-settings | `/admin/settings` | [admin-settings.jpg](admin-settings.jpg) |
+| admin-ahm7-setup | `/admin/ahm7` | [admin-ahm7-setup.jpg](admin-ahm7-setup.jpg) |
+| admin-fund-user-404 (route returned 404) | `/admin/users/fund` | [admin-fund-user-404.jpg](admin-fund-user-404.jpg) |
+
 ## Intended use in Django VTU
-Use these images to study page hierarchy, mobile layout, navigation, cards, service flows, forms, empty states, and visual consistency. Build a distinct selectable Django theme using the project's existing Django views and business logic; do not copy Medersub's data, credentials, payment details, or provider integrations.
+Use these images to study page hierarchy, mobile navigation, cards, service flows, forms, empty states, admin information architecture, and visual consistency. Build a separate selectable Django theme using the existing Django views and business logic. Do not copy Medersub user data, credentials, payment details, balances, or provider integrations.
