@@ -53,8 +53,5 @@ Captured from the live Medersub platform on 2026-12-31 using the dedicated QA ac
 | admin-settings | `/admin/settings` | [admin-settings.jpg](admin-settings.jpg) |
 | admin-fund-user-404 (route returned 404) | `/admin/users/fund` | [admin-fund-user-404.jpg](admin-fund-user-404.jpg) |
 
-## Excluded from this project
-Telegram-related pages and AHM7 pages are intentionally excluded. They are not part of the Django VTU product scope and must not be recreated in any selectable template.
-
 ## Intended use in Django VTU
 Use these images to study page hierarchy, mobile navigation, cards, service flows, forms, empty states, admin information architecture, and visual consistency. Build a separate selectable Django theme using the existing Django views and business logic. Do not copy Medersub user data, credentials, payment details, balances, or provider integrations.
