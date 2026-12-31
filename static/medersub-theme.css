@@ -53,3 +53,8 @@
  .ms-activity{padding:4px 10px}
 }
 @media(min-width:761px) and (max-width:1050px){.ms-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+@media(max-width:760px){
+  /* The themed content gutter is 14px, so the sticky header must bleed by 14px too. */
+  .theme-medersub .topbar{margin-left:-14px;margin-right:-14px}
+}
