@@ -2,16 +2,25 @@
 {% block title %}Profile · {{ business_profile.business_name|default:"Your VTU" }}{% endblock %}
 {% block page_title %}Profile{% endblock %}
 {% block content %}
-<section class="welcome"><div><p class="muted">Manage the personal details attached to your customer account.</p><h2>Your profile</h2></div></section>
-<section class="panel settings profile-panel">
-  <small class="eyebrow">PERSONAL INFORMATION</small>
-  <h3>Account details</h3>
-  <form method="post">{% csrf_token %}
-    {% for field in form %}
-      <label>{{ field.label }}{{ field }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</label>
-    {% endfor %}
-    <button class="btn primary" type="submit">Save profile →</button>
-  </form>
-  <div class="saved"><a class="text-link" href="{% url 'settings' %}">Change password →</a></div>
-</section>
+<section class="page-intro"><div><span class="home-section-kicker">ACCOUNT CENTRE</span><h2>Your profile</h2><p>Manage the personal details attached to your customer account.</p></div></section>
+<div class="profile-layout">
+  <aside class="profile-identity panel">
+    <span class="profile-avatar">{{ user.first_name|default:user.username|first|upper }}</span>
+    <h3>{{ user.get_full_name|default:user.username }}</h3>
+    <p>{{ user.email|default:"Add an email address to your profile" }}</p>
+    <span class="account-type-pill">{% if user.is_superuser %}Business owner{% elif user.is_staff %}Staff account{% else %}Customer account{% endif %}</span>
+    <div class="profile-meta"><small>USERNAME</small><b>{{ user.username }}</b></div>
+    <div class="profile-meta"><small>MEMBER SINCE</small><b>{{ user.date_joined|date:"M Y" }}</b></div>
+  </aside>
+  <section class="panel settings profile-panel">
+    <div class="profile-form-heading"><div><small class="eyebrow">PERSONAL INFORMATION</small><h3>Personal details</h3><p class="muted">Keep your contact information up to date.</p></div><span class="profile-edit-mark">✎</span></div>
+    <form method="post">{% csrf_token %}
+      {% for field in form %}
+        <label>{{ field.label }}{{ field }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</label>
+      {% endfor %}
+      <div class="profile-form-actions"><button class="btn primary" type="submit">Save changes <span>→</span></button><span class="muted">Your username cannot be changed here.</span></div>
+    </form>
+  </section>
+</div>
+<section class="profile-security-link"><span class="profile-security-icon">⌑</span><div><b>Keep your account secure</b><p>Use a strong password that you do not share with anyone.</p></div><a href="{% url 'settings' %}">Change password →</a></section>
 {% endblock %}
