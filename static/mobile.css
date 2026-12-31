@@ -291,3 +291,13 @@ footer{color:#99a4b5}
 .public-page .public-kicker,.public-page .public-hero h1 span{
   color:color-mix(in srgb,var(--pink) 75%,#000);
 }
+
+/* Auth pages retain a real page heading when the desktop side panel is hidden on mobile. */
+.auth-card-title{margin:9px 0 5px;color:#192840;font:800 27px Manrope;letter-spacing:-.7px}
+.auth-card-modern .auth-card-title{margin:9px 0 5px}
+.auth-switch{color:#64748b}
+.auth-switch a{color:color-mix(in srgb,var(--pink) 75%,#000);font-weight:800}
+.auth-safe-note,.auth-footer,.auth-back{color:#64748b}
+.auth-field input::placeholder{color:#64748b}
+@media(max-width:760px){.auth-card-title{font-size:24px}}
+@media(max-width:390px){.auth-card-title{font-size:22px}}
