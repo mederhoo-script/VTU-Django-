@@ -9,7 +9,7 @@
     {% if form.non_field_errors %}<div class="auth-errors">{{ form.non_field_errors }}</div>{% endif %}
     <form method="post">{% csrf_token %}
       {% for field in form %}
-        <label for="{{ field.id_for_label }}"><span>{{ field.label }}</span>{{ field }}{% if field.help_text %}<small class="form-help">{{ field.help_text|safe }}</small>{% endif %}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</label>
+        <label for="{{ field.id_for_label }}"><span>{{ field.label }}</span>{{ field }}{% if field.help_text %}<small class="form-help" id="{{ field.id_for_label }}_helptext">{{ field.help_text|safe }}</small>{% endif %}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</label>
       {% endfor %}
       <button class="btn primary" type="submit">Update password <span>→</span></button>
     </form>
