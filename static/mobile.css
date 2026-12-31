@@ -260,3 +260,18 @@ footer{color:#99a4b5}
 .auth-aside-kicker{color:var(--blue)}
 .auth-field input:focus,.settings input:focus,.settings select:focus{border-color:var(--pink);box-shadow:0 0 0 3px color-mix(in srgb,var(--pink) 9%,transparent)}
 .btn:focus-visible,.filter-apply:focus-visible,.filter-clear:focus-visible,.transaction-pagination a:focus-visible{outline:3px solid color-mix(in srgb,var(--pink) 25%,transparent);outline-offset:2px}
+
+
+/* Accessible contrast: secondary copy remains muted without becoming faint */
+:root{--subtle:#526176}
+.eyebrow,.home-section-kicker,.ms-eyebrow,.profile-meta small{color:#64748b}
+.muted,.page-intro p,.ms-welcome p,.service-directory-card small,.ms-service small,
+.profile-identity>p,.profile-form-heading .muted,.profile-form-actions>.muted,
+.profile-security-link p,.password-tips>p,.password-tips ul,.form-help,
+.auth-help,.auth-field ul,.setup-auth-intro>p,.setup-security-note small,
+.auth-safe-note,.support-links a,.support-links span,footer{color:#64748b}
+.online,.activity-total{color:#526176}
+.ms-section-heading>a{color:#c20a5a}
+.transaction-summary small,.transaction-mobile-top small,.transaction-mobile-bottom small{color:#64748b}
+.filter-clear{color:#526176}
+.security-reminder span{color:#526176}
