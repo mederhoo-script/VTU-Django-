@@ -2,6 +2,7 @@ import re
 
 from django import forms
 from django.contrib.auth import get_user_model
+from django.contrib.auth.forms import UserCreationForm
 from django.conf import settings
 from django.core.exceptions import ValidationError
 
@@ -85,3 +86,25 @@ class CustomerProfileForm(forms.ModelForm):
             "last_name": forms.TextInput(attrs={"autocomplete": "family-name"}),
             "email": forms.EmailInput(attrs={"autocomplete": "email"}),
         }
+
+
+class CustomerRegistrationForm(UserCreationForm):
+    class Meta(UserCreationForm.Meta):
+        model = get_user_model()
+        fields = ("first_name", "last_name", "email", "username")
+        widgets = {
+            "first_name": forms.TextInput(attrs={"autocomplete": "given-name", "placeholder": "Your first name"}),
+            "last_name": forms.TextInput(attrs={"autocomplete": "family-name", "placeholder": "Your last name"}),
+            "email": forms.EmailInput(attrs={"autocomplete": "email", "placeholder": "you@example.com"}),
+            "username": forms.TextInput(attrs={"autocomplete": "username", "placeholder": "Choose a username"}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["first_name"].required = False
+        self.fields["last_name"].required = False
+        self.fields["email"].required = False
+        self.fields["email"].label = "Email address (optional)"
+        self.fields["username"].help_text = "Use a username you can easily remember."
+        self.fields["password1"].widget.attrs.update({"autocomplete": "new-password", "placeholder": "Create a strong password"})
+        self.fields["password2"].widget.attrs.update({"autocomplete": "new-password", "placeholder": "Enter your password again"})
