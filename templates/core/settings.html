@@ -5,7 +5,7 @@
 <section class="page-intro"><div><span class="home-section-kicker">ACCOUNT PREFERENCES</span><h2>Security settings</h2><p>Protect your account by keeping your password private and up to date.</p></div></section>
 <div class="settings-layout">
   <section class="panel settings password-panel">
-    <div class="profile-form-heading"><div><small class="eyebrow">ACCOUNT SECURITY</small><h3>Change password</h3><p class="muted">Choose a password you have not used on another website.</p></div><span class="profile-edit-mark">⌑</span></div>
+    <div class="profile-form-heading"><div><small class="eyebrow">ACCOUNT SECURITY</small><h3>Change password</h3><p class="muted">Choose a password you have not used on another website.</p></div><span class="profile-edit-mark" aria-hidden="true">⌑</span></div>
     {% if form.non_field_errors %}<div class="auth-errors">{{ form.non_field_errors }}</div>{% endif %}
     <form method="post">{% csrf_token %}
       {% for field in form %}
@@ -15,7 +15,7 @@
     </form>
   </section>
   <aside class="panel password-tips">
-    <span class="password-tips-icon">✓</span><h3>A stronger password</h3><p>These simple habits help keep your account safer.</p>
+    <span class="password-tips-icon" aria-hidden="true">✓</span><h3>A stronger password</h3><p>These simple habits help keep your account safer.</p>
     <ul><li>Use at least 12 characters.</li><li>Combine words with numbers or symbols.</li><li>Avoid names, birthdays and easy guesses.</li><li>Never reuse your password on other sites.</li></ul>
     <div class="security-reminder"><b>Remember</b><span>We will never ask you to send your password through WhatsApp, email or a phone call.</span></div>
   </aside>
