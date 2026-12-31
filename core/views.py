@@ -4,6 +4,8 @@ from django.contrib.auth import get_user_model, login
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.forms import UserCreationForm
 from django.db import transaction
+from django.core.paginator import Paginator
+from django.db.models import Q
 from django.shortcuts import redirect, render
 
 from .models import SetupGuard, Transaction, PlatformConfiguration, BusinessProfile
@@ -104,7 +106,41 @@ def services(request):
 
 @login_required
 def transactions(request):
-    return render(request, "core/transactions.html", {"transactions": Transaction.objects.filter(user=request.user)})
+    all_transactions = Transaction.objects.filter(user=request.user)
+    status_filter = request.GET.get("status", "").strip()
+    service_filter = request.GET.get("service", "").strip()
+    search_query = request.GET.get("q", "").strip()
+
+    filtered_transactions = all_transactions
+    valid_statuses = {value for value, _label in Transaction.Status.choices}
+    if status_filter in valid_statuses:
+        filtered_transactions = filtered_transactions.filter(status=status_filter)
+    else:
+        status_filter = ""
+    if service_filter:
+        filtered_transactions = filtered_transactions.filter(service__iexact=service_filter)
+    if search_query:
+        filtered_transactions = filtered_transactions.filter(
+            Q(reference__icontains=search_query)
+            | Q(service__icontains=search_query)
+            | Q(description__icontains=search_query)
+        )
+
+    paginator = Paginator(filtered_transactions, 12)
+    page_obj = paginator.get_page(request.GET.get("page"))
+    return render(request, "core/transactions.html", {
+        "transactions": page_obj.object_list,
+        "page_obj": page_obj,
+        "status_filter": status_filter,
+        "service_filter": service_filter,
+        "search_query": search_query,
+        "service_options": all_transactions.order_by().values_list("service", flat=True).distinct(),
+        "transaction_total": all_transactions.count(),
+        "transaction_successful": all_transactions.filter(status=Transaction.Status.SUCCESS).count(),
+        "transaction_pending": all_transactions.filter(status=Transaction.Status.PENDING).count(),
+        "transaction_failed": all_transactions.filter(status=Transaction.Status.FAILED).count(),
+        "filtered_count": paginator.count,
+    })
 
 
 @login_required
@@ -169,7 +205,15 @@ def owner_setup(request):
         return redirect("owner_setup")
 
     api_config = PlatformConfiguration.objects.first()
+    api_connected = bool(api_config and api_config.encrypted_api_key and api_config.is_active)
+    profile_complete = bool(
+        profile
+        and profile.business_name.strip()
+        and profile.tagline.strip()
+        and (profile.support_phone or profile.support_whatsapp or profile.support_email)
+    )
     return render(request, "core/owner_setup.html", {
         "form": form,
-        "api_connected": bool(api_config and api_config.encrypted_api_key and api_config.is_active),
+        "api_connected": api_connected,
+        "profile_complete": profile_complete,
     })
