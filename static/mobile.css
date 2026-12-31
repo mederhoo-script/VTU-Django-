@@ -282,3 +282,12 @@ footer{color:#99a4b5}
 .mobile-bottom-nav a{color:#526176}
 .filter-select>span,.catalogue-count{color:#526176}
 .catalogue-plan-meta span,.transaction-empty>p,.ms-empty p{color:#64748b}
+
+.auth-screen .primary,.public-page .primary{
+  background:color-mix(in srgb,var(--pink) 82%,#000);
+  color:#fff;
+}
+.auth-aside h1 span,.setup-auth-intro h1 span,
+.public-page .public-kicker,.public-page .public-hero h1 span{
+  color:color-mix(in srgb,var(--pink) 75%,#000);
+}
