@@ -2,31 +2,28 @@
 {% block title %}Services · {{ business_profile.business_name|default:"Your VTU" }}{% endblock %}
 {% block page_title %}Services{% endblock %}
 {% block content %}
-<section class="services-intro"><div><span class="home-section-kicker">YOUR DIGITAL SERVICES</span><h2>What do you need today?</h2><p>Explore services available through this platform.</p></div><span class="catalog-live">● LIVE CATALOGUE</span></section>
-{% if catalog_error %}<div class="notice error-notice"><b>Catalogue temporarily unavailable</b><span>{{ catalog_error }}</span></div>{% endif %}
-{% if catalog %}
-<section class="catalogue-stats">
-  <article><span>Airtime networks</span><strong>{{ catalog_counts.airtime|default:0 }}</strong><small>Available network routes</small></article>
-  <article><span>Data plans</span><strong>{{ catalog_counts.dataPlans|default:0 }}</strong><small>Available data bundles</small></article>
-  <article><span>Other services</span><strong>{{ catalog_counts.cablePlans|add:catalog_counts.electricity|add:catalog_counts.education|add:catalog_counts.rechargePinPlans }}</strong><small>TV, power, education and PINs</small></article>
+<section class="page-intro services-page-intro"><div><span class="home-section-kicker">YOUR DIGITAL SERVICES</span><h2>What do you need today?</h2><p>Explore the services supported by this platform. Purchases will be enabled when customer wallet safeguards are ready.</p></div><span class="catalog-live">{% if catalog %}● LIVE CATALOGUE{% else %}○ CATALOGUE STATUS{% endif %}</span></section>
+{% if catalog_error %}<div class="notice error-notice"><b>We couldn't refresh the catalogue</b><span>{{ catalog_error }} Your account and existing transaction history are unaffected. Please try again shortly.</span></div>{% endif %}
+
+<section class="service-directory-grid" aria-label="Service categories">
+  <article class="service-directory-card"><span class="service-directory-icon service-airtime">▰</span><div><b>Airtime</b><small>Mobile top-ups</small></div><strong>{% if catalog %}{{ catalog_counts.airtime|default:0 }}{% else %}—{% endif %}</strong></article>
+  <article class="service-directory-card"><span class="service-directory-icon service-data">◉</span><div><b>Data bundles</b><small>Mobile internet</small></div><strong>{% if catalog %}{{ catalog_counts.dataPlans|default:0 }}{% else %}—{% endif %}</strong></article>
+  <article class="service-directory-card"><span class="service-directory-icon service-tv">▣</span><div><b>TV subscription</b><small>Cable services</small></div><strong>{% if catalog %}{{ catalog_counts.cablePlans|default:0 }}{% else %}—{% endif %}</strong></article>
+  <article class="service-directory-card"><span class="service-directory-icon service-power">ϟ</span><div><b>Electricity</b><small>Utility payments</small></div><strong>{% if catalog %}{{ catalog_counts.electricity|default:0 }}{% else %}—{% endif %}</strong></article>
+  <article class="service-directory-card"><span class="service-directory-icon service-education">▧</span><div><b>Education</b><small>Exam and education pins</small></div><strong>{% if catalog %}{{ catalog_counts.education|default:0 }}{% else %}—{% endif %}</strong></article>
+  <article class="service-directory-card"><span class="service-directory-icon service-pin">⌁</span><div><b>Recharge PINs</b><small>Digital vouchers</small></div><strong>{% if catalog %}{{ catalog_counts.rechargePinPlans|default:0 }}{% else %}—{% endif %}</strong></article>
 </section>
-<section class="panel catalogue-panel">
-  <div class="panel-head"><div><small class="eyebrow">AVAILABLE PLANS</small><h3>Data catalogue</h3></div><span class="muted">{{ catalog_counts.dataPlans }} plans</span></div>
+
+{% if catalog %}
+<section class="panel catalogue-panel" id="data-catalogue">
+  <div class="panel-head catalogue-title-row"><div><small class="eyebrow">LIVE PLAN PREVIEW</small><h3>Available data plans</h3><p class="muted">Browse network, bundle size, plan type, validity and listed price.</p></div><span class="catalogue-count">{{ catalog_counts.dataPlans }} plans</span></div>
   {% if data_plans %}
   <div class="table-scroll catalogue-desktop"><table><thead><tr><th>NETWORK</th><th>PLAN</th><th>TYPE</th><th>VALIDITY</th><th>PRICE</th></tr></thead><tbody>{% for plan in data_plans %}<tr><td><span class="network-name">{{ plan.network }}</span></td><td>{{ plan.dataPlan }}</td><td>{{ plan.dataType }}</td><td>{{ plan.validity }}</td><td class="plan-price">₦{{ plan.amount }}</td></tr>{% endfor %}</tbody></table></div>
   <div class="catalogue-mobile-list">{% for plan in data_plans %}<article class="catalogue-plan-card"><div class="catalogue-plan-top"><span class="network-chip">{{ plan.network }}</span><span class="plan-price">₦{{ plan.amount }}</span></div><b>{{ plan.dataPlan }}</b><div class="catalogue-plan-meta"><span>{{ plan.dataType }}</span><span>{{ plan.validity }}</span></div></article>{% endfor %}</div>
-  <p class="muted catalogue-note">Showing up to 18 plans from the live catalogue. Purchase actions will be introduced after independent wallet, funding and refund handling is fully implemented.</p>
-  {% else %}<div class="home-empty"><span class="home-empty-icon">◉</span><b>No data plans are available right now</b><p>Please check again later.</p></div>{% endif %}
+  <p class="catalogue-note">Showing {{ data_plans|length }} preview plans from the live catalogue. This page is read-only; no order can be placed from this preview.</p>
+  {% else %}<div class="transaction-empty"><span class="transaction-empty-icon">◉</span><h3>No data plans are listed</h3><p>There are currently no data plans to preview. Check back later.</p></div>{% endif %}
 </section>
 {% else %}
-<section class="services-feature-grid">
-  <article><span class="service-feature-icon service-airtime">▰</span><div><b>Airtime</b><small>Mobile airtime top-ups</small></div><span class="service-feature-arrow">→</span></article>
-  <article><span class="service-feature-icon service-data">◉</span><div><b>Data bundles</b><small>Stay connected on the go</small></div><span class="service-feature-arrow">→</span></article>
-  <article><span class="service-feature-icon service-tv">▣</span><div><b>Cable TV</b><small>Renew your TV subscription</small></div><span class="service-feature-arrow">→</span></article>
-  <article><span class="service-feature-icon service-power">ϟ</span><div><b>Electricity</b><small>Pay utility bills</small></div><span class="service-feature-arrow">→</span></article>
-  <article><span class="service-feature-icon service-education">▧</span><div><b>Education</b><small>Exam and education pins</small></div><span class="service-feature-arrow">→</span></article>
-  <article><span class="service-feature-icon service-pin">⌁</span><div><b>Recharge PIN</b><small>Digital recharge vouchers</small></div><span class="service-feature-arrow">→</span></article>
-</section>
-<div class="notice"><b>Service catalogue is being prepared</b><span>Connect your MederSub v1 API in business setup to load current availability. Purchases remain disabled until wallet safeguards are ready.</span></div>
+<section class="panel catalogue-unavailable"><span class="catalogue-unavailable-icon">⌁</span><div><h3>Service catalogue is not connected</h3><p>Once the owner connects the MederSub v1 API and the catalogue is available, service counts and plan details will appear here.</p></div></section>
 {% endif %}
 {% endblock %}
