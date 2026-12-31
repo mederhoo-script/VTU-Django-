@@ -1,1 +1,60 @@
-{% extends "base.html" %}{% block title %}Transactions{% endblock %}{% block page_title %}Transactions{% endblock %}{% block content %}<section class="panel"><div class="panel-head"><div><small class="eyebrow">HISTORY</small><h3>All transactions</h3></div></div>{% if transactions %}<div class="table-scroll"><table><thead><tr><th>REFERENCE</th><th>SERVICE</th><th>DESCRIPTION</th><th>AMOUNT</th><th>STATUS</th><th>DATE</th></tr></thead><tbody>{% for tx in transactions %}<tr><td>{{ tx.reference }}</td><td>{{ tx.service }}</td><td>{{ tx.description|default:"—" }}</td><td>₦{{ tx.amount }}</td><td><span class="pill {{ tx.status }}">{{ tx.get_status_display }}</span></td><td>{{ tx.created_at|date:"M j, Y H:i" }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty"><h3>No transaction history</h3><p>Your transaction records will show here.</p></div>{% endif %}</section>{% endblock %}
+{% extends "base.html" %}
+{% block title %}Transactions · {{ business_profile.business_name|default:"Your VTU" }}{% endblock %}
+{% block page_title %}Transactions{% endblock %}
+{% block content %}
+<section class="page-intro transaction-intro">
+  <div><span class="home-section-kicker">YOUR ACCOUNT ACTIVITY</span><h2>Transaction history</h2><p>Review the status and details of your service activity.</p></div>
+  <span class="activity-total">{{ transaction_total }} total records</span>
+</section>
+
+<section class="transaction-summary" aria-label="Transaction summary">
+  <article><span class="summary-dot summary-all"></span><div><small>All activity</small><strong>{{ transaction_total }}</strong></div></article>
+  <article><span class="summary-dot summary-success"></span><div><small>Successful</small><strong>{{ transaction_successful }}</strong></div></article>
+  <article><span class="summary-dot summary-pending"></span><div><small>Pending</small><strong>{{ transaction_pending }}</strong></div></article>
+  <article><span class="summary-dot summary-failed"></span><div><small>Failed</small><strong>{{ transaction_failed }}</strong></div></article>
+</section>
+
+<section class="panel transaction-panel">
+  <div class="panel-head transaction-panel-head">
+    <div><small class="eyebrow">ACTIVITY LOG</small><h3>All transactions</h3><p class="muted">Showing {{ filtered_count }} matching record{{ filtered_count|pluralize }}.</p></div>
+  </div>
+  <form method="get" class="transaction-filters">
+    <label class="transaction-search"><span aria-hidden="true">⌕</span><input type="search" name="q" value="{{ search_query }}" placeholder="Search reference, service or description" aria-label="Search transactions"></label>
+    <label class="filter-select"><span>Status</span><select name="status"><option value="">All statuses</option><option value="success" {% if status_filter == "success" %}selected{% endif %}>Successful</option><option value="pending" {% if status_filter == "pending" %}selected{% endif %}>Pending</option><option value="failed" {% if status_filter == "failed" %}selected{% endif %}>Failed</option></select></label>
+    <label class="filter-select"><span>Service</span><select name="service"><option value="">All services</option>{% for service in service_options %}<option value="{{ service }}" {% if service_filter == service %}selected{% endif %}>{{ service|title }}</option>{% endfor %}</select></label>
+    <button class="filter-apply" type="submit">Apply filters</button>
+    {% if search_query or status_filter or service_filter %}<a class="filter-clear" href="{% url 'transactions' %}">Clear</a>{% endif %}
+  </form>
+
+  {% if transactions %}
+    <div class="table-scroll transaction-desktop">
+      <table><thead><tr><th>REFERENCE</th><th>SERVICE</th><th>DESCRIPTION</th><th>AMOUNT</th><th>STATUS</th><th>DATE</th></tr></thead>
+      <tbody>{% for tx in transactions %}<tr><td><span class="reference-cell">{{ tx.reference }}</span></td><td>{{ tx.service|title }}</td><td>{{ tx.description|default:"—" }}</td><td class="plan-price">₦{{ tx.amount|floatformat:2 }}</td><td><span class="pill {{ tx.status }}">{{ tx.get_status_display }}</span></td><td>{{ tx.created_at|date:"M j, Y · H:i" }}</td></tr>{% endfor %}</tbody></table>
+    </div>
+    <div class="transaction-mobile-list">
+      {% for tx in transactions %}
+      <article class="transaction-mobile-card">
+        <div class="transaction-mobile-top"><span class="transaction-service-mark">{{ tx.service|first|upper }}</span><div><b>{{ tx.service|title }}</b><small>{{ tx.created_at|date:"M j, Y · H:i" }}</small></div><span class="pill {{ tx.status }}">{{ tx.get_status_display }}</span></div>
+        <div class="transaction-mobile-description">{{ tx.description|default:"Service transaction" }}</div>
+        <div class="transaction-mobile-bottom"><span>₦{{ tx.amount|floatformat:2 }}</span><small>Ref: {{ tx.reference }}</small></div>
+      </article>
+      {% endfor %}
+    </div>
+    {% if page_obj.has_other_pages %}
+    <nav class="transaction-pagination" aria-label="Transaction pages">
+      <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+      <div>{% if page_obj.has_previous %}<a href="?q={{ search_query|urlencode }}&status={{ status_filter|urlencode }}&service={{ service_filter|urlencode }}&page={{ page_obj.previous_page_number }}">← Previous</a>{% endif %}{% if page_obj.has_next %}<a href="?q={{ search_query|urlencode }}&status={{ status_filter|urlencode }}&service={{ service_filter|urlencode }}&page={{ page_obj.next_page_number }}">Next →</a>{% endif %}</div>
+    </nav>
+    {% endif %}
+  {% else %}
+    <div class="transaction-empty">
+      <span class="transaction-empty-icon">↗</span>
+      {% if transaction_total %}
+        <h3>No matching transactions</h3><p>Try changing your search or filters. Your transaction records are still محفوظ.</p><a href="{% url 'transactions' %}">Clear all filters</a>
+      {% else %}
+        <h3>No transaction history yet</h3><p>When you use an available service, its reference, amount and status will appear here.</p><a href="{% url 'services' %}">Explore services →</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
