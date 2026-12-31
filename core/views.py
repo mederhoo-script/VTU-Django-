@@ -9,7 +9,7 @@ from django.db.models import Q
 from django.shortcuts import redirect, render
 
 from .models import SetupGuard, Transaction, PlatformConfiguration, BusinessProfile
-from .forms import BusinessProfileForm, CustomerProfileForm
+from .forms import BusinessProfileForm, CustomerProfileForm, CustomerRegistrationForm
 from .crypto import encrypt_secret
 from .medersub import get_public_catalog, request_v1, MederSubAPIError
 
@@ -57,7 +57,7 @@ def register(request):
         return redirect("dashboard")
     if not get_user_model().objects.filter(is_superuser=True).exists():
         return redirect("initial_setup")
-    form = UserCreationForm(request.POST or None)
+    form = CustomerRegistrationForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         user = form.save()
         login(request, user)
