@@ -2,45 +2,62 @@
 {% block title %}Dashboard · {{ business_profile.business_name|default:"Your VTU" }}{% endblock %}
 {% block page_title %}Dashboard{% endblock %}
 {% block content %}
-<section class="ms-welcome">
-  <div>
-    <span class="ms-eyebrow">YOUR ACCOUNT</span>
-    <h2>Hello, {{ user.first_name|default:user.username }} 👋</h2>
-    <p>What would you like to do today?</p>
-  </div>
-  <span class="ms-welcome-mark" aria-hidden="true">✦</span>
-</section>
+<div class="ms-dashboard">
+  <section class="ms-welcome">
+    <div>
+      <span class="ms-eyebrow">YOUR ACCOUNT</span>
+      <h2>Hello, {{ user.first_name|default:user.username }} 👋</h2>
+      <p>What would you like to do today?</p>
+    </div>
+    <span class="ms-welcome-mark" aria-hidden="true">✦</span>
+  </section>
 
-<section class="ms-wallet-card" aria-label="Wallet status">
-  <div class="ms-wallet-top"><span>WALLET OVERVIEW</span><span class="ms-wallet-status">Wallet setup pending</span></div>
-  <div class="ms-wallet-label">Main Wallet</div>
-  <strong>Not connected</strong>
-  <p>Your wallet balance will appear here when customer funding is enabled.</p>
-  <div class="ms-wallet-actions"><span class="ms-wallet-disabled">Funding not available yet</span><span class="ms-wallet-note">No funds have been added</span></div>
-</section>
+  <section class="ms-wallet-card" aria-labelledby="ms-wallet-title">
+    <div class="ms-wallet-top"><span id="ms-wallet-title">BALANCES</span><span class="ms-wallet-status">Wallet setup pending</span></div>
+    <div class="ms-wallet-balances">
+      <div><span class="ms-wallet-label">Main Wallet</span><strong>Not connected</strong></div>
+      <div><span class="ms-wallet-label">Reward Balance</span><strong>Not available</strong></div>
+    </div>
+    <div class="ms-wallet-actions">
+      <span class="ms-wallet-disabled" aria-disabled="true">＋ &nbsp; Fund Wallet · Not enabled</span>
+      <span class="ms-wallet-disabled ms-wallet-transfer" aria-disabled="true">↗ &nbsp; Transfer · Not enabled</span>
+    </div>
+  </section>
 
-<section class="ms-section-heading">
-  <div><span class="ms-eyebrow">QUICK ACCESS</span><h3>Quick Services</h3></div>
-  <a href="{% url 'services' %}">See all <span>→</span></a>
-</section>
-<section class="ms-service-grid" aria-label="Available customer services">
-  <a href="{% url 'services' %}" class="ms-service"><span class="ms-service-icon ms-airtime" aria-hidden="true">▰</span><b>Airtime</b><small>Instant top-up</small><span class="ms-arrow" aria-hidden="true">→</span></a>
-  <a href="{% url 'services' %}" class="ms-service"><span class="ms-service-icon ms-data" aria-hidden="true">◉</span><b>Data</b><small>Data bundles</small><span class="ms-arrow">→</span></a>
-  <a href="{% url 'services' %}" class="ms-service"><span class="ms-service-icon ms-tv" aria-hidden="true">▣</span><b>TV Subscription</b><small>Cable payments</small><span class="ms-arrow">→</span></a>
-  <a href="{% url 'services' %}" class="ms-service"><span class="ms-service-icon ms-power" aria-hidden="true">ϟ</span><b>Electricity</b><small>Pay bills</small><span class="ms-arrow">→</span></a>
-  <a href="{% url 'services' %}" class="ms-service"><span class="ms-service-icon ms-education" aria-hidden="true">▧</span><b>Education</b><small>Exam pins</small><span class="ms-arrow">→</span></a>
-  <a href="{% url 'services' %}" class="ms-service"><span class="ms-service-icon ms-pin" aria-hidden="true">▤</span><b>Recharge PIN</b><small>Digital vouchers</small><span class="ms-arrow">→</span></a>
-</section>
+  <section class="ms-bank-card" aria-label="Virtual bank account status">
+    <span class="ms-bank-icon" aria-hidden="true">▣</span>
+    <div><b>Dedicated Bank Account</b><p>Virtual account setup is not configured for this installation yet.</p></div>
+    <span class="ms-bank-state">Not configured</span>
+  </section>
 
-<section class="ms-section-heading ms-activity-heading">
-  <div><span class="ms-eyebrow">ACCOUNT ACTIVITY</span><h3>Recent Transactions</h3></div>
-  <a href="{% url 'transactions' %}">See all <span>→</span></a>
-</section>
-<section class="panel ms-activity">
-  {% if recent_transactions %}
-  <div class="table-scroll"><table><thead><tr><th>REFERENCE</th><th>SERVICE</th><th>AMOUNT</th><th>STATUS</th><th>DATE</th></tr></thead><tbody>{% for tx in recent_transactions %}<tr><td>{{ tx.reference }}</td><td>{{ tx.service }}</td><td>₦{{ tx.amount }}</td><td><span class="pill {{ tx.status }}">{{ tx.get_status_display }}</span></td><td>{{ tx.created_at|date:"M j, Y" }}</td></tr>{% endfor %}</tbody></table></div>
-  {% else %}
-  <div class="ms-empty"><span>↗</span><b>No recent transactions</b><p>Your transaction activity will appear here.</p></div>
-  {% endif %}
-</section>
+  <section class="ms-section-heading">
+    <div><span class="ms-eyebrow">QUICK ACCESS</span><h3>Our Services</h3></div>
+    <a href="{% url 'services' %}">See All <span>→</span></a>
+  </section>
+  <section class="ms-service-grid" aria-label="Available customer services">
+    <a href="{% url 'services' %}" class="ms-service"><span class="ms-service-icon ms-airtime" aria-hidden="true">▰</span><b>Airtime</b></a>
+    <a href="{% url 'services' %}" class="ms-service"><span class="ms-service-icon ms-data" aria-hidden="true">◉</span><b>Data</b></a>
+    <a href="{% url 'services' %}" class="ms-service"><span class="ms-service-icon ms-pin" aria-hidden="true">▤</span><b>Recharge PIN</b></a>
+    <a href="{% url 'services' %}" class="ms-service"><span class="ms-service-icon ms-tv" aria-hidden="true">▣</span><b>TV</b></a>
+    <a href="{% url 'services' %}" class="ms-service"><span class="ms-service-icon ms-power" aria-hidden="true">ϟ</span><b>Electricity</b></a>
+    <a href="{% url 'services' %}" class="ms-service"><span class="ms-service-icon ms-education" aria-hidden="true">▧</span><b>Education</b></a>
+  </section>
+
+  <aside class="ms-announcement" aria-label="Platform notice">
+    <span aria-hidden="true">ⓘ</span>
+    <p>Purchases and wallet funding are currently unavailable while this installation is being configured. No payment or purchase will be taken from this account.</p>
+  </aside>
+
+  <section class="ms-section-heading ms-activity-heading">
+    <div><span class="ms-eyebrow">ACCOUNT ACTIVITY</span><h3>Recent Transactions</h3></div>
+    <a href="{% url 'transactions' %}">See All <span>→</span></a>
+  </section>
+  <section class="panel ms-activity">
+    {% if recent_transactions %}
+    <div class="table-scroll"><table><thead><tr><th>REFERENCE</th><th>SERVICE</th><th>AMOUNT</th><th>STATUS</th><th>DATE</th></tr></thead><tbody>{% for tx in recent_transactions %}<tr><td>{{ tx.reference }}</td><td>{{ tx.service }}</td><td>₦{{ tx.amount }}</td><td><span class="pill {{ tx.status }}">{{ tx.get_status_display }}</span></td><td>{{ tx.created_at|date:"M j, Y" }}</td></tr>{% endfor %}</tbody></table></div>
+    {% else %}
+    <div class="ms-empty"><span>↗</span><b>No recent transactions</b><p>Your transaction activity will appear here.</p></div>
+    {% endif %}
+  </section>
+</div>
 {% endblock %}
