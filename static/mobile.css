@@ -275,3 +275,10 @@ footer{color:#99a4b5}
 .transaction-summary small,.transaction-mobile-top small,.transaction-mobile-bottom small{color:#64748b}
 .filter-clear{color:#526176}
 .security-reminder span{color:#526176}
+
+/* Stronger foreground/background contrast for small utility labels and actions */
+.primary{background:color-mix(in srgb,var(--brand) 82%,#000)}
+.filter-apply{background:#1d4ed8}
+.mobile-bottom-nav a{color:#526176}
+.filter-select>span,.catalogue-count{color:#526176}
+.catalogue-plan-meta span,.transaction-empty>p,.ms-empty p{color:#64748b}
