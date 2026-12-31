@@ -11,7 +11,7 @@
 .ms-welcome h2{margin:7px 0 4px;color:#202b3e;font:800 23px Manrope;letter-spacing:-.55px}
 .ms-welcome p{margin:0;color:#8a95a7;font-size:12px}
 .ms-welcome-mark{width:43px;height:43px;display:grid;place-items:center;border-radius:14px;background:#fff0f6;color:#f20b70;font-size:23px}
-.ms-wallet-card{position:relative;overflow:hidden;margin:0 0 27px;padding:21px 23px;border-radius:17px;background:linear-gradient(112deg,#f20b70 0%,#e91e78 55%,#a747d8 100%);color:#fff;box-shadow:0 12px 28px rgba(242,11,112,.16)}
+.ms-wallet-card{position:relative;overflow:hidden;margin:0 0 27px;padding:21px 23px;border-radius:17px;background:linear-gradient(112deg,#d10b60 0%,#c3196b 55%,#8537b0 100%);color:#fff;box-shadow:0 12px 28px rgba(242,11,112,.16)}
 .ms-wallet-card:after{content:"";position:absolute;width:190px;height:190px;border:1px solid rgba(255,255,255,.14);border-radius:50%;right:-48px;top:-105px;box-shadow:0 0 0 22px rgba(255,255,255,.035),0 0 0 48px rgba(255,255,255,.025)}
 .ms-wallet-top{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:9px;font-weight:800;letter-spacing:1.2px}
 .ms-wallet-status{padding:6px 9px;border-radius:30px;background:rgba(255,255,255,.17);font-size:8px;letter-spacing:.2px}
@@ -85,3 +85,8 @@
 .theme-medersub .ms-section-heading>a{
   color:color-mix(in srgb,var(--pink) 75%,#000);
 }
+
+/* Keep wallet-card copy readable over its gradient and empty states. */
+.ms-wallet-label,.ms-wallet-card>p,.ms-wallet-note{color:#fff}
+.ms-wallet-status,.ms-wallet-disabled{background:rgba(0,0,0,.18);color:#fff}
+.ms-empty p{color:#64748b}
