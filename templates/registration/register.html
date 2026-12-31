@@ -9,7 +9,7 @@
       <a class="brand auth-brand" href="{% url 'landing' %}">{% if business_profile.logo_url %}<img class="logo brand-image" src="{{ business_profile.logo_url }}" alt="{{ business_profile.business_name }} logo">{% else %}<span class="logo">{{ business_profile.business_name|default:"V"|first|upper }}</span>{% endif %}<span><b>{{ business_profile.business_name|default:"Your VTU" }}</b><small>{{ business_profile.tagline|default:"VTU PLATFORM" }}</small></span></a>
       <small class="eyebrow">NEW CUSTOMER</small><h1 class="auth-card-title">Create your account</h1><p class="muted auth-intro">Add your details and create a secure password to get started.</p>
       {% if form.non_field_errors %}<div class="auth-errors">{{ form.non_field_errors }}</div>{% endif %}
-      <form method="post" class="auth-form" novalidate>{% csrf_token %}
+      <form method="post" class="auth-form">{% csrf_token %}
         {% for field in form %}<label class="auth-field" for="{{ field.id_for_label }}"><span>{{ field.label }}</span>{{ field }}{% if field.help_text %}<small class="auth-help" id="{{ field.id_for_label }}_helptext">{{ field.help_text|safe }}</small>{% endif %}{% if field.errors %}<small class="field-error">{{ field.errors|striptags }}</small>{% endif %}</label>{% endfor %}
         <button class="btn primary full auth-submit" type="submit">Create account <span>→</span></button>
       </form>
