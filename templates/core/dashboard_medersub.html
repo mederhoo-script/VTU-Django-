@@ -8,7 +8,7 @@
     <h2>Hello, {{ user.first_name|default:user.username }} 👋</h2>
     <p>What would you like to do today?</p>
   </div>
-  <span class="ms-welcome-mark" aria-hidden="true" aria-hidden="true">✦</span>
+  <span class="ms-welcome-mark" aria-hidden="true">✦</span>
 </section>
 
 <section class="ms-wallet-card" aria-label="Wallet status">
@@ -20,10 +20,10 @@
 </section>
 
 <section class="ms-section-heading">
-  <div><span class="ms-eyebrow">QUICK ACCESS</span><h3>Our Services</h3></div>
+  <div><span class="ms-eyebrow">QUICK ACCESS</span><h3>Quick Services</h3></div>
   <a href="{% url 'services' %}">See all <span>→</span></a>
 </section>
-<section class="ms-service-grid">
+<section class="ms-service-grid" aria-label="Available customer services">
   <a href="{% url 'services' %}" class="ms-service"><span class="ms-service-icon ms-airtime" aria-hidden="true">▰</span><b>Airtime</b><small>Instant top-up</small><span class="ms-arrow" aria-hidden="true">→</span></a>
   <a href="{% url 'services' %}" class="ms-service"><span class="ms-service-icon ms-data" aria-hidden="true">◉</span><b>Data</b><small>Data bundles</small><span class="ms-arrow">→</span></a>
   <a href="{% url 'services' %}" class="ms-service"><span class="ms-service-icon ms-tv" aria-hidden="true">▣</span><b>TV Subscription</b><small>Cable payments</small><span class="ms-arrow">→</span></a>
