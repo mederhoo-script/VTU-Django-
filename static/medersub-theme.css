@@ -191,3 +191,48 @@
  .theme-medersub .ms-bank-card{align-items:flex-start;flex-wrap:wrap}
  .theme-medersub .ms-bank-state{margin-left:43px}
 }
+
+/* Admin service management: reference-inspired, read-only service cards. */
+.admin-service-intro{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin:0 0 20px;padding:3px 0}
+.admin-service-intro h2{margin:6px 0;color:#1d293d;font:800 23px Manrope;letter-spacing:-.55px}
+.admin-service-intro p{max-width:640px;margin:0;color:#64748b;font-size:12px;line-height:1.65}
+.admin-service-connection{display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;padding:8px 11px;border-radius:30px;background:#f1f5f9;color:#64748b;font-size:10px;font-weight:800}
+.admin-service-connection i,.admin-service-state i{width:7px;height:7px;border-radius:50%;background:#94a3b8}
+.admin-service-connection.is-connected{background:#eaf8f0;color:#16804d}
+.admin-service-connection.is-connected i{background:#19ad69}
+.admin-service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.admin-service-card{min-width:0;padding:19px 20px 0;border:1px solid #e7ebf1;border-radius:15px;background:#fff;box-shadow:0 5px 18px rgba(30,45,70,.035)}
+.admin-service-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.admin-service-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:11px;background:#fff3e8;color:#d97706;font-size:19px}
+.admin-service-dataPlans{background:#eaf1ff;color:#326bd0}
+.admin-service-cablePlans{background:#f2edff;color:#8054d8}
+.admin-service-electricity{background:#fff6e8;color:#d18a20}
+.admin-service-education{background:#eaf9f2;color:#159968}
+.admin-service-rechargePinPlans{background:#edf4ff;color:#3478e5}
+.admin-service-state{display:inline-flex;align-items:center;gap:5px;padding:6px 8px;border-radius:30px;background:#f1f5f9;color:#64748b;font-size:9px;font-weight:700;white-space:nowrap}
+.admin-service-state.is-available{background:#eaf8f0;color:#16804d}
+.admin-service-state.is-available i{background:#19ad69}
+.admin-service-state.is-empty{background:#fff7e8;color:#9a6700}
+.admin-service-state.is-empty i{background:#d99a25}
+.admin-service-card h3{margin:15px 0 4px;color:#202b3e;font-size:14px;font-weight:800}
+.admin-service-card>p{min-height:32px;margin:0 0 15px;color:#8491a5;font-size:10px;line-height:1.55}
+.admin-service-card-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;border-top:1px solid #edf0f5;color:#7b8798;font-size:10px}
+.admin-service-card-footer strong{color:#1d293d;font-size:12px}
+.admin-service-readonly{display:flex;align-items:flex-start;gap:11px;margin:18px 0 0;padding:14px 15px;border:1px solid #e5ebf5;border-radius:12px;background:#f8faff}
+.admin-service-readonly-icon{width:21px;height:21px;flex:0 0 21px;display:grid;place-items:center;border-radius:50%;background:#e7efff;color:#326bd0;font-size:12px;font-weight:800}
+.admin-service-readonly b{display:block;color:#334155;font-size:11px}
+.admin-service-readonly p{margin:4px 0 0;color:#64748b;font-size:10px;line-height:1.6}
+@media(max-width:760px){
+ .admin-service-intro{display:block;margin-bottom:16px}
+ .admin-service-intro h2{font-size:20px}
+ .admin-service-intro p{font-size:10px}
+ .admin-service-connection{margin-top:11px}
+ .admin-service-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .admin-service-card{padding:13px 12px 0;border-radius:13px}
+ .admin-service-icon{width:36px;height:36px;font-size:16px}
+ .admin-service-state{padding:5px 6px;font-size:8px}
+ .admin-service-card h3{margin-top:12px;font-size:12px}
+ .admin-service-card>p{min-height:31px;font-size:9px}
+ .admin-service-card-footer{padding:10px 0;font-size:9px}
+ .admin-service-readonly{padding:11px}
+}
