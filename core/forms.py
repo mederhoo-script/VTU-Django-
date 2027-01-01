@@ -5,7 +5,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import UserCreationForm
 from django.core.exceptions import ValidationError
 
-from .crypto import encrypt_secret, encryption_is_configured, is_valid_fernet_key
+from .crypto import encrypt_secret, encryption_is_configured
 from .demo_provider import DATA_PLANS, NETWORKS
 from .models import BusinessProfile, PlatformConfiguration
 
@@ -62,7 +62,7 @@ class BusinessProfileForm(forms.ModelForm):
         key = self.cleaned_data.get("api_key", "")
         if key and not key.startswith("ms_live_"):
             raise ValidationError("MederSub v1 API keys begin with ms_live_.")
-        if key and not encryption_is_configured() and not is_valid_fernet_key(getattr(__import__("django.conf", fromlist=["settings"]).settings, "FIELD_ENCRYPTION_KEY", "")):
+        if key and not encryption_is_configured():
             raise ValidationError("Set an owner encryption code in Django admin before saving the MederSub API key.")
         return key
 
