@@ -314,3 +314,56 @@ footer{color:#99a4b5}
 .public-page footer span{color:#64748b}
 
 .public-page .benefit p{color:#64748b}
+
+
+/* Transaction activity page — compact Medersub reference treatment. */
+.activity-page .topbar{height:76px;margin-bottom:22px;border-bottom:1px solid #edf0f5}
+.activity-page .topbar .eyebrow,.activity-page .topbar .online{display:none}
+.activity-page .topbar h1{display:flex;align-items:center;gap:14px;margin:0;color:#172033;font:800 19px Manrope;letter-spacing:-.35px}
+.activity-page .topbar h1:before{content:"←";display:inline-grid;place-items:center;width:25px;height:25px;color:#718096;font:500 20px "DM Sans"}
+.activity-page .topbar h1:after{content:"MEDERSUB";margin-left:2px;color:#2563eb;font:800 17px Manrope;letter-spacing:-.5px}
+.activity-page .main{background:#f8fafc;min-height:100vh}
+.activity-toolbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:0 0 15px;padding:0 2px}
+.activity-toolbar>div{min-width:0}
+.activity-kicker{color:#64748b;font-size:9px;font-weight:800;letter-spacing:1.15px}
+.activity-toolbar p{margin:5px 0 0;color:#7c8799;font-size:11px}
+.activity-page .activity-total{padding:7px 10px;border-color:#e6ebf2;background:#fff;color:#64748b;font-size:9px}
+.activity-page .transaction-panel{padding:18px;border:1px solid #edf0f5;border-radius:13px;background:#fff;box-shadow:0 2px 10px rgba(24,39,75,.025)}
+.activity-panel-heading{display:flex;align-items:center;justify-content:space-between;margin:0 0 13px}
+.activity-panel-heading h2{margin:0;color:#1e293b;font:800 14px Manrope}
+.activity-panel-heading p{margin:4px 0 0;color:#8794a8;font-size:10px}
+.activity-page .transaction-filters{grid-template-columns:minmax(180px,1.5fr) minmax(120px,.7fr) minmax(120px,.8fr) auto auto;padding:10px;margin-bottom:14px;border-radius:10px;background:#fbfcfe}
+.activity-page .transaction-search,.activity-page .filter-select select{height:38px;border-radius:8px}
+.activity-page .filter-apply{height:38px;padding:0 16px;border-radius:8px;background:#2563eb}
+.activity-page .table-scroll{border:1px solid #edf0f5;border-radius:10px}
+.activity-page table{min-width:760px}
+.activity-page table th{background:#f8fafc;color:#7b8798;font-size:9px;letter-spacing:.55px}
+.activity-page table td{padding:13px 12px;color:#526176;font-size:10px}
+.activity-page .reference-cell{color:#2563eb;font-size:10px;font-weight:700}
+.activity-page .transaction-empty{padding:54px 15px}
+.activity-page .transaction-empty-icon{width:44px;height:44px;border-radius:12px}
+.activity-page .transaction-empty h3{font-size:14px}
+.activity-page .transaction-empty p{font-size:10px}
+@media(max-width:760px){
+ .activity-page .topbar{height:62px;margin-bottom:18px}
+ .activity-page .topbar h1{gap:9px;font-size:15px}
+ .activity-page .topbar h1:before{width:20px;font-size:18px}
+ .activity-page .topbar h1:after{font-size:14px}
+ .activity-toolbar{align-items:flex-start;margin-bottom:12px}
+ .activity-toolbar p{max-width:240px;font-size:10px;line-height:1.5}
+ .activity-page .activity-total{font-size:8px;padding:6px 8px}
+ .activity-page .transaction-panel{padding:12px 10px;border-radius:11px}
+ .activity-page .transaction-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:8px}
+ .activity-page .transaction-search{grid-column:1/-1;height:40px}
+ .activity-page .filter-select select{height:39px}
+ .activity-page .filter-apply{grid-column:1/-1;height:39px}
+ .activity-page .filter-clear{grid-column:1/-1;text-align:center}
+ .activity-page .transaction-mobile-list{display:grid;gap:8px}
+ .activity-page .transaction-mobile-card{padding:11px;border-radius:11px}
+ .activity-page .transaction-empty{padding:36px 10px}
+}
+@media(max-width:380px){
+ .activity-page .topbar h1{font-size:13px;gap:7px}
+ .activity-page .topbar h1:after{font-size:12px}
+ .activity-toolbar p{max-width:185px}
+}
