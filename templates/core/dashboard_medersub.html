@@ -35,8 +35,8 @@
     <a href="{% url 'services' %}">See All <span>→</span></a>
   </section>
   <section class="ms-service-grid" aria-label="Available customer services">
-    <a href="{% url 'services' %}" class="ms-service"><span class="ms-service-icon ms-airtime" aria-hidden="true">▰</span><b>Airtime</b></a>
-    <a href="{% url 'services' %}" class="ms-service"><span class="ms-service-icon ms-data" aria-hidden="true">◉</span><b>Data</b></a>
+    <a href="{% url 'purchase_airtime' %}" class="ms-service"><span class="ms-service-icon ms-airtime" aria-hidden="true">▰</span><b>Airtime</b></a>
+    <a href="{% url 'purchase_data' %}" class="ms-service"><span class="ms-service-icon ms-data" aria-hidden="true">◉</span><b>Data</b></a>
     <a href="{% url 'services' %}" class="ms-service"><span class="ms-service-icon ms-pin" aria-hidden="true">▤</span><b>Recharge PIN</b></a>
     <a href="{% url 'services' %}" class="ms-service"><span class="ms-service-icon ms-tv" aria-hidden="true">▣</span><b>TV</b></a>
     <a href="{% url 'services' %}" class="ms-service"><span class="ms-service-icon ms-power" aria-hidden="true">ϟ</span><b>Electricity</b></a>
@@ -45,7 +45,7 @@
 
   <aside class="ms-announcement" aria-label="Platform notice">
     <span aria-hidden="true">ⓘ</span>
-    <p>Purchases and wallet funding are currently unavailable while this installation is being configured. No payment or purchase will be taken from this account.</p>
+    <p>{% if demo_mode %}Local demo mode is on. Airtime and data orders are simulated for testing; no payment is taken and no service is delivered.{% else %}Purchases and wallet funding are currently unavailable while this installation is being configured. No payment or purchase will be taken from this account.{% endif %}</p>
   </aside>
 
   <section class="ms-section-heading ms-activity-heading">
@@ -54,7 +54,7 @@
   </section>
   <section class="panel ms-activity">
     {% if recent_transactions %}
-    <div class="table-scroll"><table><thead><tr><th>REFERENCE</th><th>SERVICE</th><th>AMOUNT</th><th>STATUS</th><th>DATE</th></tr></thead><tbody>{% for tx in recent_transactions %}<tr><td>{{ tx.reference }}</td><td>{{ tx.service }}</td><td>₦{{ tx.amount }}</td><td><span class="pill {{ tx.status }}">{{ tx.get_status_display }}</span></td><td>{{ tx.created_at|date:"M j, Y" }}</td></tr>{% endfor %}</tbody></table></div>
+    <div class="table-scroll"><table><thead><tr><th>REFERENCE</th><th>SERVICE</th><th>AMOUNT</th><th>STATUS</th><th>DATE</th></tr></thead><tbody>{% for tx in recent_transactions %}<tr><td>{{ tx.reference }}</td><td>{{ tx.service }}</td><td>₦{{ tx.amount }}</td><td><span class="pill {{ tx.status }}">{% if tx.response_data.provider == "local-demo" %}Demo only{% else %}{{ tx.get_status_display }}{% endif %}</span></td><td>{{ tx.created_at|date:"M j, Y" }}</td></tr>{% endfor %}</tbody></table></div>
     {% else %}
     <div class="ms-empty"><span>↗</span><b>No recent transactions</b><p>Your transaction activity will appear here.</p></div>
     {% endif %}

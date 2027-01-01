@@ -19,6 +19,8 @@ urlpatterns = [
     path("", views.landing, name="landing"),
     path("dashboard/", views.dashboard, name="dashboard"),
     path("services/", views.services, name="services"),
+    path("services/airtime/", views.purchase, {"service": "airtime"}, name="purchase_airtime"),
+    path("services/data/", views.purchase, {"service": "data"}, name="purchase_data"),
     path("transactions/", views.transactions, name="transactions"),
     path("settings/api/", views.api_settings, name="api_settings"),
 ]

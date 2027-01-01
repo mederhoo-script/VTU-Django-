@@ -1,3 +1,5 @@
+from uuid import uuid4
+
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model, login
@@ -9,8 +11,15 @@ from django.db.models import Q
 from django.shortcuts import redirect, render
 
 from .models import SetupGuard, Transaction, PlatformConfiguration, BusinessProfile
-from .forms import BusinessProfileForm, CustomerProfileForm, CustomerRegistrationForm
+from .forms import (
+    AirtimePurchaseForm,
+    BusinessProfileForm,
+    CustomerProfileForm,
+    CustomerRegistrationForm,
+    DataPurchaseForm,
+)
 from .crypto import encrypt_secret
+from .demo_provider import get_demo_catalog, process_demo_purchase
 from .medersub import get_public_catalog, request_v1, MederSubAPIError
 
 
@@ -78,6 +87,7 @@ def dashboard(request):
         "successful_transactions": qs.filter(status="success").count(),
         "pending_transactions": qs.filter(status="pending").count(),
         "recent_transactions": qs[:6],
+        "demo_mode": settings.DEMO_PURCHASES_ENABLED,
     })
 
 
@@ -95,13 +105,77 @@ def profile(request):
 def services(request):
     catalog = None
     error = None
-    try:
-        payload = get_public_catalog()
-        catalog = payload.get("data", {})
-    except MederSubAPIError as exc:
-        error = str(exc)
+    if settings.DEMO_PURCHASES_ENABLED:
+        catalog = get_demo_catalog()
+    else:
+        try:
+            payload = get_public_catalog()
+            catalog = payload.get("data", {})
+        except MederSubAPIError as exc:
+            error = str(exc)
     counts = {key: len(catalog.get(key, [])) for key in ("airtime", "dataPlans", "cablePlans", "electricity", "education", "rechargePinPlans")} if catalog else {}
-    return render(request, "core/services.html", {"catalog": catalog, "catalog_counts": counts, "catalog_error": error, "data_plans": (catalog or {}).get("dataPlans", [])[:18]})
+    return render(request, "core/services.html", {
+        "catalog": catalog,
+        "catalog_counts": counts,
+        "catalog_error": error,
+        "data_plans": (catalog or {}).get("dataPlans", [])[:18],
+        "demo_mode": settings.DEMO_PURCHASES_ENABLED,
+    })
+
+
+@login_required
+def purchase(request, service):
+    forms = {
+        "airtime": (AirtimePurchaseForm, "Airtime"),
+        "data": (DataPurchaseForm, "Data"),
+    }
+    if service not in forms:
+        return redirect("dashboard")
+
+    form_class, service_label = forms[service]
+    form = form_class(request.POST or None)
+    if request.method == "POST":
+        if not settings.DEMO_PURCHASES_ENABLED:
+            messages.error(request, "Demo purchases are disabled. No order or charge was made.")
+            return redirect("dashboard")
+        if form.is_valid():
+            details = form.cleaned_data
+            amount = (
+                details["amount"]
+                if service == "airtime"
+                else details["selected_plan"]["amount"]
+            )
+            network = dict(form.fields["network"].choices)[details["network"]]
+            result = process_demo_purchase(service, network, amount)
+            description = (
+                f'{network} {details["selected_plan"]["dataPlan"]}'
+                if service == "data"
+                else f"{network} airtime"
+            )
+            with transaction.atomic():
+                Transaction.objects.create(
+                    user=request.user,
+                    reference=f"DEMO-{uuid4().hex.upper()}",
+                    service=service,
+                    description=description,
+                    amount=amount,
+                    status=Transaction.Status.SUCCESS,
+                    provider_reference=result["provider_reference"],
+                    response_data=result["response_data"],
+                )
+            messages.success(request, "Demo purchase completed. No payment was taken and no service was delivered.")
+            return redirect("transactions")
+
+    return render(request, "core/purchase.html", {
+        "form": form,
+        "service": service,
+        "service_label": service_label,
+        "demo_mode": settings.DEMO_PURCHASES_ENABLED,
+        "data_plans": [
+            {**plan, "network_code": plan["id"].split("-", 1)[0]}
+            for plan in get_demo_catalog()["dataPlans"]
+        ] if service == "data" else [],
+    })
 
 @login_required
 @user_passes_test(lambda user: user.is_staff)

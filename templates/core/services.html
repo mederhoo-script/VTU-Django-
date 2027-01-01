@@ -2,8 +2,10 @@
 {% block title %}Services · {{ business_profile.business_name|default:"Your VTU" }}{% endblock %}
 {% block page_title %}Services{% endblock %}
 {% block content %}
-<section class="page-intro services-page-intro"><div><span class="home-section-kicker">YOUR VTU SERVICES</span><h2>What do you need today?</h2><p>Explore the services supported by this platform. Purchases will be enabled when customer wallet safeguards are ready.</p></div><span class="catalog-live">{% if catalog %}● LIVE CATALOGUE{% else %}○ CATALOGUE STATUS{% endif %}</span></section>
+<section class="page-intro services-page-intro"><div><span class="home-section-kicker">YOUR VTU SERVICES</span><h2>What do you need today?</h2><p>{% if demo_mode %}Explore simulated airtime and data checkout flows. Demo orders never charge or deliver service.{% else %}Browse the read-only service catalogue. Live purchases are disabled until customer wallet safeguards are ready.{% endif %}</p></div><span class="catalog-live">{% if demo_mode %}LOCAL DEMO{% elif catalog %}● LIVE CATALOGUE{% else %}○ CATALOGUE STATUS{% endif %}</span></section>
 {% if catalog_error %}<div class="notice error-notice"><b>We couldn't refresh the catalogue</b><span>{{ catalog_error }} Your account and existing transaction history are unaffected. Please try again shortly.</span></div>{% endif %}
+
+{% if demo_mode %}<section class="demo-service-actions" aria-label="Local demo purchase flows"><a href="{% url 'purchase_airtime' %}">Buy airtime <span>→</span></a><a href="{% url 'purchase_data' %}">Buy data <span>→</span></a></section>{% endif %}
 
 <section class="service-directory-grid" aria-label="Service categories">
   <article class="service-directory-card"><span class="service-directory-icon service-airtime" aria-hidden="true">▰</span><div><b>Airtime</b><small>Mobile top-ups</small></div><strong>{% if catalog %}{{ catalog_counts.airtime|default:0 }}{% else %}—{% endif %}</strong></article>
@@ -20,7 +22,7 @@
   {% if data_plans %}
   <div class="table-scroll catalogue-desktop"><table><thead><tr><th>NETWORK</th><th>PLAN</th><th>TYPE</th><th>VALIDITY</th><th>PRICE</th></tr></thead><tbody>{% for plan in data_plans %}<tr><td><span class="network-name">{{ plan.network }}</span></td><td>{{ plan.dataPlan }}</td><td>{{ plan.dataType }}</td><td>{{ plan.validity }}</td><td class="plan-price">₦{{ plan.amount }}</td></tr>{% endfor %}</tbody></table></div>
   <div class="catalogue-mobile-list">{% for plan in data_plans %}<article class="catalogue-plan-card"><div class="catalogue-plan-top"><span class="network-chip">{{ plan.network }}</span><span class="plan-price">₦{{ plan.amount }}</span></div><b>{{ plan.dataPlan }}</b><div class="catalogue-plan-meta"><span>{{ plan.dataType }}</span><span>{{ plan.validity }}</span></div></article>{% endfor %}</div>
-  <p class="catalogue-note">Showing {{ data_plans|length }} preview plans from the live catalogue. This page is read-only; no order can be placed from this preview.</p>
+  <p class="catalogue-note">{% if demo_mode %}Showing simulated plans for local testing. No order will be sent to a provider.{% else %}Showing {{ data_plans|length }} preview plans from the live catalogue. This page is read-only; no order can be placed from this preview.{% endif %}</p>
   {% else %}<div class="transaction-empty"><span class="transaction-empty-icon">◉</span><h3>No data plans are listed</h3><p>There are currently no data plans to preview. Check back later.</p></div>{% endif %}
 </section>
 {% else %}

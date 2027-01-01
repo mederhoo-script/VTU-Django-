@@ -26,12 +26,12 @@
   {% if transactions %}
     <div class="table-scroll transaction-desktop">
       <table><thead><tr><th>REFERENCE</th><th>SERVICE</th><th>DESCRIPTION</th><th>AMOUNT</th><th>STATUS</th><th>DATE</th></tr></thead>
-      <tbody>{% for tx in transactions %}<tr><td><span class="reference-cell">{{ tx.reference }}</span></td><td>{{ tx.service|title }}</td><td>{{ tx.description|default:"—" }}</td><td class="plan-price">₦{{ tx.amount|floatformat:2 }}</td><td><span class="pill {{ tx.status }}">{{ tx.get_status_display }}</span></td><td>{{ tx.created_at|date:"M j, Y · H:i" }}</td></tr>{% endfor %}</tbody></table>
+      <tbody>{% for tx in transactions %}<tr><td><span class="reference-cell">{{ tx.reference }}</span></td><td>{{ tx.service|title }}</td><td>{{ tx.description|default:"—" }}</td><td class="plan-price">₦{{ tx.amount|floatformat:2 }}</td><td><span class="pill {{ tx.status }}">{% if tx.response_data.provider == "local-demo" %}Demo only{% else %}{{ tx.get_status_display }}{% endif %}</span></td><td>{{ tx.created_at|date:"M j, Y · H:i" }}</td></tr>{% endfor %}</tbody></table>
     </div>
     <div class="transaction-mobile-list">
       {% for tx in transactions %}
       <article class="transaction-mobile-card">
-        <div class="transaction-mobile-top"><span class="transaction-service-mark" aria-hidden="true">{{ tx.service|first|upper }}</span><div><b>{{ tx.service|title }}</b><small>{{ tx.created_at|date:"M j, Y · H:i" }}</small></div><span class="pill {{ tx.status }}">{{ tx.get_status_display }}</span></div>
+        <div class="transaction-mobile-top"><span class="transaction-service-mark" aria-hidden="true">{{ tx.service|first|upper }}</span><div><b>{{ tx.service|title }}</b><small>{{ tx.created_at|date:"M j, Y · H:i" }}</small></div><span class="pill {{ tx.status }}">{% if tx.response_data.provider == "local-demo" %}Demo only{% else %}{{ tx.get_status_display }}{% endif %}</span></div>
         <div class="transaction-mobile-description">{{ tx.description|default:"Service transaction" }}</div>
         <div class="transaction-mobile-bottom"><span>₦{{ tx.amount|floatformat:2 }}</span><small>Ref: {{ tx.reference }}</small></div>
       </article>

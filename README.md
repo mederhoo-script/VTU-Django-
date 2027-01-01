@@ -53,6 +53,7 @@ The owner should keep control of their Vercel project, GitHub repository, databa
 | `DJANGO_ALLOWED_HOSTS` | No | Comma-separated allowed hosts; defaults include Vercel domains. |
 | `FIELD_ENCRYPTION_KEY` | Yes to save API keys | A unique Fernet key used to encrypt the MederSub API key at rest. |
 | `MEDERSUB_V1_BASE_URL` | No | Defaults to the official MederSub v1 API URL. |
+| `VTU_DEMO_MODE` | No | Enables simulated airtime/data checkouts only when `DJANGO_DEBUG=True`; never sends orders or charges a wallet. |
 
 For Supabase, use the host, port, database and user shown in that business owner's own project's **Connect → Session Pooler** details. For example:
 
@@ -121,3 +122,4 @@ The main MederSub platform remains the source of truth for service catalogue, se
 - Production-only automatic migrations in the Vercel build script.
 - Preview deployments skip database migrations.
 - Live purchase submissions remain disabled during development; no real purchases are performed.
+- Airtime and data checkout pages support a local-only demo provider when both `DJANGO_DEBUG=True` and `VTU_DEMO_MODE=True`. The mock writes clearly labeled simulated transaction history and never contacts a network or charges a wallet. Production keeps this mode disabled and rejects checkout submissions.

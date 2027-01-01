@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Buy {{ service_label }} · {{ business_profile.business_name|default:"Your VTU" }}{% endblock %}
+{% block page_title %}Buy {{ service_label }}{% endblock %}
+{% block content %}
+<section class="purchase-page">
+  <a class="purchase-back" href="{% url 'dashboard' %}">← <span>Back to dashboard</span></a>
+  <div class="purchase-heading"><span class="home-section-kicker">QUICK TOP-UP</span><h2>Buy {{ service_label }}</h2><p>Choose a network and enter the recipient details.</p></div>
+
+  {% if not demo_mode %}
+  <div class="purchase-notice" role="status"><b>Purchases are not enabled</b><p>Live orders stay disabled until customer wallets and payment safeguards are configured. No charge or order will be made here.</p></div>
+  {% else %}
+  <div class="purchase-demo-notice" role="status"><b>Local demo · no real payment</b><p>This checkout records a simulated successful transaction for testing. It does not contact a mobile network or charge a wallet.</p></div>
+  <form class="purchase-form" method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="purchase-errors">{{ form.non_field_errors }}</div>{% endif %}
+    <fieldset class="purchase-field">
+      <legend>Select network</legend>
+      <div class="purchase-networks">
+        {% for value,label in form.network.field.choices %}
+        <label class="purchase-network">
+          <input type="radio" name="{{ form.network.html_name }}" value="{{ value }}" {% if form.network.value == value or not form.network.value and forloop.first %}checked{% endif %} {% if not demo_mode %}disabled{% endif %}>
+          <span>{{ label }}</span>
+        </label>
+        {% endfor %}
+      </div>
+      {% for error in form.network.errors %}<small class="purchase-error">{{ error }}</small>{% endfor %}
+    </fieldset>
+
+    <label class="purchase-field" for="{{ form.phone_number.id_for_label }}">
+      <span>{{ form.phone_number.label }}</span>
+      {{ form.phone_number }}
+      {% for error in form.phone_number.errors %}<small class="purchase-error">{{ error }}</small>{% endfor %}
+      <small class="purchase-help">Use an 11-digit Nigerian number or +234 format.</small>
+    </label>
+
+    {% if service == "airtime" %}
+    <label class="purchase-field" for="{{ form.amount.id_for_label }}">
+      <span>{{ form.amount.label }}</span>
+      {{ form.amount }}
+      {% for error in form.amount.errors %}<small class="purchase-error">{{ error }}</small>{% endfor %}
+      <small class="purchase-help">Demo limit: ₦50–₦50,000. No money will be taken.</small>
+    </label>
+    {% else %}
+    <label class="purchase-field" for="{{ form.plan_id.id_for_label }}">
+      <span>{{ form.plan_id.label }}</span>
+      <select name="{{ form.plan_id.html_name }}" id="{{ form.plan_id.id_for_label }}" required>
+        <option value="">Choose a data plan</option>
+        {% for plan in data_plans %}
+        <option value="{{ plan.id }}" data-network="{{ plan.network_code }}" {% if form.plan_id.value == plan.id %}selected{% endif %}>{{ plan.network }} · {{ plan.dataPlan }} · {{ plan.validity }} · ₦{{ plan.amount }}</option>
+        {% endfor %}
+      </select>
+      {% for error in form.plan_id.errors %}<small class="purchase-error">{{ error }}</small>{% endfor %}
+    </label>
+    {% endif %}
+
+    <button class="purchase-submit" type="submit">Simulate purchase · ₦<span id="purchase-total">{% if service == "airtime" %}{{ form.amount.value|default:"0.00" }}{% else %}0.00{% endif %}</span></button>
+  </form>
+  {% endif %}
+</section>
+{% if demo_mode %}
+<script>
+  (() => {
+    const networks = document.querySelectorAll('input[name="{{ form.network.html_name }}"]');
+    const plans = document.getElementById("{{ form.plan_id.id_for_label }}");
+    const amount = document.getElementById("{{ form.amount.id_for_label }}");
+    const total = document.getElementById("purchase-total");
+    if (plans) {
+      const filterPlans = () => {
+        const selectedNetwork = document.querySelector('input[name="{{ form.network.html_name }}"]:checked')?.value;
+        let selectedIsVisible = false;
+        [...plans.options].forEach((option) => {
+          const visible = !option.value || option.dataset.network === selectedNetwork;
+          option.hidden = !visible;
+          option.disabled = !visible;
+          if (option.selected && visible) selectedIsVisible = true;
+        });
+        if (!selectedIsVisible) plans.value = "";
+        total.textContent = (plans.selectedOptions[0]?.textContent.match(/₦([\d.]+)/)?.[1] || "0.00");
+      };
+      networks.forEach((network) => network.addEventListener("change", filterPlans));
+      plans.addEventListener("change", filterPlans);
+      filterPlans();
+    }
+    if (amount) {
+      const updateTotal = () => { total.textContent = Number(amount.value || 0).toFixed(2); };
+      amount.addEventListener("input", updateTotal);
+      updateTotal();
+    }
+  })();
+</script>
+{% endif %}
+{% endblock %}

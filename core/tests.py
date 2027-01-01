@@ -398,6 +398,103 @@ class CustomerRegistrationProfileTests(TestCase):
         self.assertEqual(customer.email, "")
 
 
+class LocalDemoPurchaseTests(TestCase):
+    def setUp(self):
+        from .models import BusinessProfile
+
+        self.user = get_user_model().objects.create_user(
+            username="demo-customer",
+            password="StrongPass!9274",
+        )
+        BusinessProfile.objects.create(business_name="Demo VTU")
+        self.client.force_login(self.user)
+
+    @override_settings(DEBUG=True, DEMO_PURCHASES_ENABLED=True)
+    @patch("core.views.process_demo_purchase", return_value={
+        "status": "success",
+        "provider_reference": "MOCK-TEST-001",
+        "response_data": {"provider": "local-demo", "simulated": True},
+    })
+    def test_airtime_demo_purchase_creates_successful_history_without_sending_number(self, mock_purchase):
+        from .models import Transaction
+
+        response = self.client.post(reverse("purchase_airtime"), {
+            "network": "MTN",
+            "phone_number": "+234 801 234 5678",
+            "amount": "500",
+        })
+
+        self.assertRedirects(response, reverse("transactions"))
+        transaction_record = Transaction.objects.get(user=self.user)
+        self.assertEqual(transaction_record.status, Transaction.Status.SUCCESS)
+        self.assertEqual(transaction_record.description, "MTN airtime")
+        self.assertEqual(transaction_record.amount, 500)
+        self.assertNotIn("8012345678", str(transaction_record.response_data))
+        mock_purchase.assert_called_once_with("airtime", "MTN", transaction_record.amount)
+
+    @override_settings(DEBUG=True, DEMO_PURCHASES_ENABLED=True)
+    @patch("core.views.process_demo_purchase", return_value={
+        "status": "success",
+        "provider_reference": "MOCK-TEST-002",
+        "response_data": {"provider": "local-demo", "simulated": True},
+    })
+    def test_data_demo_purchase_records_catalogue_price(self, mock_purchase):
+        from .models import Transaction
+
+        response = self.client.post(reverse("purchase_data"), {
+            "network": "AIRTEL",
+            "phone_number": "08012345678",
+            "plan_id": "AIRTEL-1GB-30D",
+        })
+
+        self.assertRedirects(response, reverse("transactions"))
+        transaction_record = Transaction.objects.get(user=self.user)
+        self.assertEqual(transaction_record.status, Transaction.Status.SUCCESS)
+        self.assertEqual(transaction_record.description, "Airtel 1 GB")
+        self.assertEqual(transaction_record.amount, 400)
+        mock_purchase.assert_called_once_with("data", "Airtel", "400.00")
+        self.assertContains(self.client.get(reverse("transactions")), "Demo only")
+        self.assertContains(self.client.get(reverse("dashboard")), "Demo only")
+
+    @override_settings(DEBUG=True, DEMO_PURCHASES_ENABLED=True)
+    @patch("core.views.process_demo_purchase")
+    def test_demo_data_form_rejects_a_plan_for_a_different_network(self, mock_purchase):
+        from .models import Transaction
+
+        response = self.client.post(reverse("purchase_data"), {
+            "network": "GLO",
+            "phone_number": "08012345678",
+            "plan_id": "MTN-1GB-30D",
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Choose a plan for the selected network.")
+        self.assertFalse(Transaction.objects.filter(user=self.user).exists())
+        mock_purchase.assert_not_called()
+
+    @override_settings(DEBUG=False, DEMO_PURCHASES_ENABLED=False)
+    @patch("core.views.process_demo_purchase")
+    def test_purchase_post_is_rejected_when_demo_mode_is_disabled(self, mock_purchase):
+        from .models import Transaction
+
+        response = self.client.post(reverse("purchase_airtime"), {
+            "network": "MTN",
+            "phone_number": "08012345678",
+            "amount": "500",
+        })
+
+        self.assertRedirects(response, reverse("dashboard"))
+        self.assertFalse(Transaction.objects.filter(user=self.user).exists())
+        mock_purchase.assert_not_called()
+
+    @override_settings(DEBUG=True, DEMO_PURCHASES_ENABLED=True)
+    def test_dashboard_shortcuts_open_the_demo_purchase_flows(self):
+        response = self.client.get(reverse("dashboard"))
+
+        self.assertContains(response, reverse("purchase_airtime"))
+        self.assertContains(response, reverse("purchase_data"))
+
+
 class AdminServicesPageTests(TestCase):
     def setUp(self):
         self.owner = get_user_model().objects.create_superuser(

@@ -7,6 +7,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 
 from .crypto import encrypt_secret
+from .demo_provider import DATA_PLANS, NETWORKS
 from .models import BusinessProfile, PlatformConfiguration
 
 
@@ -108,3 +109,66 @@ class CustomerRegistrationForm(UserCreationForm):
         self.fields["username"].help_text = "Use a username you can easily remember."
         self.fields["password1"].widget.attrs.update({"autocomplete": "new-password", "placeholder": "Create a strong password"})
         self.fields["password2"].widget.attrs.update({"autocomplete": "new-password", "placeholder": "Enter your password again"})
+
+
+class PurchaseForm(forms.Form):
+    network = forms.ChoiceField(
+        choices=NETWORKS,
+        widget=forms.RadioSelect(attrs={"class": "purchase-network-options"}),
+    )
+    phone_number = forms.CharField(
+        label="Phone number",
+        max_length=20,
+        widget=forms.TextInput(attrs={
+            "autocomplete": "tel",
+            "inputmode": "tel",
+            "placeholder": "08012345678",
+        }),
+    )
+
+    def clean_phone_number(self):
+        number = re.sub(r"[\s-]", "", self.cleaned_data["phone_number"])
+        if not re.fullmatch(r"(?:0\d{10}|\+?234\d{10})", number):
+            raise ValidationError(
+                "Enter an 11-digit Nigerian number or a number beginning with +234."
+            )
+        return number
+
+
+class AirtimePurchaseForm(PurchaseForm):
+    amount = forms.DecimalField(
+        label="Amount (₦)",
+        min_value=50,
+        max_value=50000,
+        decimal_places=2,
+        max_digits=7,
+        widget=forms.NumberInput(attrs={
+            "min": "50",
+            "max": "50000",
+            "step": "50",
+            "inputmode": "decimal",
+            "placeholder": "500",
+        }),
+    )
+
+
+class DataPurchaseForm(PurchaseForm):
+    plan_id = forms.ChoiceField(
+        label="Data plan",
+        choices=tuple(
+            (plan["id"], f'{plan["network"]} · {plan["dataPlan"]} · {plan["validity"]} · ₦{plan["amount"]}')
+            for plan in DATA_PLANS
+        ),
+    )
+
+    def clean(self):
+        cleaned_data = super().clean()
+        selected_plan = next(
+            (plan for plan in DATA_PLANS if plan["id"] == cleaned_data.get("plan_id")),
+            None,
+        )
+        selected_network = dict(NETWORKS).get(cleaned_data.get("network"))
+        if selected_plan and selected_network != selected_plan["network"]:
+            self.add_error("plan_id", "Choose a plan for the selected network.")
+        cleaned_data["selected_plan"] = selected_plan
+        return cleaned_data

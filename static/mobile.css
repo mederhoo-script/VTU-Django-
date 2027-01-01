@@ -367,6 +367,9 @@ footer{color:#99a4b5}
  .activity-page .topbar h1:after{font-size:12px}
  .activity-toolbar p{max-width:185px}
 }
+body.activity-page .topbar h1,body.activity-page .activity-panel-heading h2{
+ font-family:"Manrope","DM Sans",Arial,sans-serif
+}
 
 
 /* Empty activity state follows the authenticated Medersub reference: one quiet card. */
