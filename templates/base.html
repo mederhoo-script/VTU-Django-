@@ -32,6 +32,7 @@
       {% if user.is_staff %}
         <small class="nav-caption admin-nav-caption">ADMINISTRATION</small>
         <nav class="admin-nav">
+          <a class="{% if request.resolver_match.url_name == 'admin_services' %}active{% endif %}" href="{% url 'admin_services' %}">◈ <span>Service management</span></a>
           <a class="{% if request.resolver_match.url_name == 'owner_setup' %}active{% endif %}" href="{% url 'owner_setup' %}">⚙ <span>Business setup</span></a>
           <a class="{% if request.resolver_match.url_name == 'api_settings' %}active{% endif %}" href="{% url 'api_settings' %}">⌁ <span>API setup</span></a>
         </nav>
