@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="{% static 'mobile.css' %}">
   {% if business_profile.dashboard_theme == "medersub" or request.resolver_match.url_name == "admin_services" %}<link rel="stylesheet" href="{% static 'medersub-theme.css' %}">{% endif %}
 </head>
-<body class="{% if business_profile.dashboard_theme == 'medersub' %}theme-medersub{% else %}theme-modern{% endif %}{% if request.resolver_match.url_name == 'admin_services' %} admin-service-page{% endif %}" style="--pink:{{ brand_primary }};--blue:{{ brand_secondary }}">
+<body class="{% if business_profile.dashboard_theme == 'medersub' %}theme-medersub{% else %}theme-modern{% endif %}{% if request.resolver_match.url_name == 'admin_services' %} admin-service-page{% endif %}{% if request.resolver_match.url_name == 'transactions' %} activity-page{% endif %}" style="--pink:{{ brand_primary }};--blue:{{ brand_secondary }}">
 {% if user.is_authenticated %}
   <div class="shell">
     <aside class="sidebar">
