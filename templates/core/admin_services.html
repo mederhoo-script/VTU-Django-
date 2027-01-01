@@ -1,24 +1,15 @@
 {% extends "base.html" %}
-{% block title %}Service management · {{ business_profile.business_name|default:"Your VTU" }}{% endblock %}
-{% block page_title %}Service management{% endblock %}
+{% block title %}Service Management · {{ business_profile.business_name|default:"Your VTU" }}{% endblock %}
+{% block page_title %}Service Management{% endblock %}
 {% block content %}
-<section class="admin-service-intro">
-  <div><span class="home-section-kicker">PLATFORM CONFIGURATION</span><h2>Manage your VTU services</h2><p>Review the service categories and catalogue availability returned by your connected MederSub API.</p></div>
-  <span class="admin-service-connection {% if catalog_connected %}is-connected{% else %}is-disconnected{% endif %}"><i></i>{% if catalog_connected %}Catalogue connected{% else %}Catalogue unavailable{% endif %}</span>
-</section>
+<div class="admin-service-heading"><div><h2>Service Management</h2><p>Review your network services and catalogue availability.</p></div><span class="admin-service-connection {% if catalog_connected %}is-connected{% endif %}"><i></i>{% if catalog_connected %}Catalogue connected{% else %}Catalogue unavailable{% endif %}</span></div>
 {% if catalog_error %}<div class="notice error-notice"><b>Catalogue could not be loaded</b><span>{{ catalog_error }}</span></div>{% endif %}
 <div class="admin-service-grid">
-{% for service in services %}
-  <article class="admin-service-card">
-    <div class="admin-service-card-top">
-      <span class="admin-service-icon admin-service-{{ service.key }}">{{ service.icon }}</span>
-      <span class="admin-service-state {% if service.available %}is-available{% elif service.catalog_connected %}is-empty{% else %}is-unavailable{% endif %}"><i></i>{% if service.available %}In catalogue{% elif service.catalog_connected %}No plans listed{% else %}Not connected{% endif %}</span>
-    </div>
-    <h3>{{ service.name }}</h3>
-    <p>{{ service.description }}</p>
-    <div class="admin-service-card-footer"><span>Catalogue entries</span><strong>{% if service.catalog_connected %}{{ service.count }}{% else %}—{% endif %}</strong></div>
-  </article>
+{% for network in networks %}
+<article class="admin-service-card"><div class="admin-service-card-top"><span class="admin-service-icon airtime-icon">▣</span><span class="admin-service-state {% if network.airtime_available %}is-available{% endif %}"><i></i>{% if network.airtime_available %}Catalogue found{% else %}Unavailable{% endif %}</span></div><h3>{{ network.name }} Airtime</h3><p>{{ network.name|upper }} airtime top-up service</p><div class="admin-service-card-footer"><span>Service entries</span><strong>{% if catalog_connected %}{{ network.airtime_count }}{% else %}—{% endif %}</strong></div><div class="admin-service-markup"><span>Markup</span><b>Not configured</b></div></article>
+<article class="admin-service-card"><div class="admin-service-card-top"><span class="admin-service-icon data-icon">◉</span><span class="admin-service-state {% if network.data_available %}is-available{% endif %}"><i></i>{% if network.data_available %}Catalogue found{% else %}Unavailable{% endif %}</span></div><h3>{{ network.name }} Data</h3><p>{{ network.name|upper }} mobile data bundles</p><div class="admin-service-card-footer"><span>Available plans</span><strong>{% if catalog_connected %}{{ network.data_count }}{% else %}—{% endif %}</strong></div><div class="admin-service-markup"><span>Markup</span><b>Not configured</b></div></article>
 {% endfor %}
 </div>
-<section class="admin-service-readonly"><span class="admin-service-readonly-icon">i</span><div><b>Read-only service overview</b><p>Service activation switches and price markups are not available in this version. This page only reports catalogue data from the connected API; it does not change provider settings or enable purchases.</p></div></section>
+<section class="admin-service-secondary"><div class="admin-service-section-heading"><h3>Other VTU services</h3><span>Catalogue overview</span></div><div class="admin-service-other-grid">{% for service in other_services %}<article class="admin-service-other-card"><span class="admin-service-icon admin-service-{{ service.key }}">{{ service.icon }}</span><div><b>{{ service.name }}</b><small>{{ service.description }}</small></div><strong>{% if catalog_connected %}{{ service.count }}{% else %}—{% endif %}</strong></article>{% endfor %}</div></section>
+<section class="admin-service-readonly"><span class="admin-service-readonly-icon">i</span><div><b>Read-only service overview</b><p>Activation switches and markup editing are not enabled. Counts are read from the connected API catalogue; this page does not change provider settings or enable purchases.</p></div></section>
 {% endblock %}
