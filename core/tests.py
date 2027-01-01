@@ -15,6 +15,14 @@ class SecretEncryptionTests(TestCase):
         self.assertNotEqual(encrypted, key)
         self.assertEqual(decrypt_secret(encrypted), key)
 
+    @override_settings(FIELD_ENCRYPTION_KEY="not-a-valid-fernet-key")
+    def test_invalid_encryption_key_is_reported_as_configuration_error(self):
+        from .crypto import is_valid_fernet_key, encrypt_secret
+
+        self.assertFalse(is_valid_fernet_key("not-a-valid-fernet-key"))
+        with self.assertRaisesRegex(RuntimeError, "FIELD_ENCRYPTION_KEY is invalid"):
+            encrypt_secret("ms_live_test_key")
+
 
 class AuthenticationFlowTests(TestCase):
     def test_fresh_install_home_redirects_to_first_admin_setup(self):
