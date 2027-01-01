@@ -106,35 +106,45 @@ def services(request):
 @login_required
 @user_passes_test(lambda user: user.is_staff)
 def admin_services(request):
-    """Read-only service overview; pricing and activation controls are not implemented."""
+    """Staff-only, read-only view of actual VTU network catalogues."""
     catalog = None
     catalog_error = None
     try:
-        payload = get_public_catalog()
-        catalog = payload.get("data", {})
+        catalog = get_public_catalog().get("data", {})
     except MederSubAPIError as exc:
         catalog_error = str(exc)
+
+    networks = []
+    airtime = (catalog or {}).get("airtime", [])
+    data_plans = (catalog or {}).get("dataPlans", [])
+    for code, label in (("AIRTEL", "Airtel"), ("GLO", "Glo"), ("MTN", "MTN"), ("T2MOBILE", "T2mobile")):
+        aliases = {code}
+        if code == "T2MOBILE":
+            aliases.update({"T2", "9MOBILE"})
+        airtime_count = sum(1 for item in airtime if str(item.get("network", "")).upper() in aliases)
+        data_count = sum(1 for item in data_plans if str(item.get("network", "")).upper() in aliases)
+        networks.append({
+            "name": label, "airtime_count": airtime_count, "data_count": data_count,
+            "airtime_available": airtime_count > 0, "data_available": data_count > 0,
+        })
+
     definitions = (
-        ("airtime", "Airtime", "Mobile network top-ups", "▰"),
-        ("dataPlans", "Data", "Mobile internet bundles", "◉"),
+        ("rechargePinPlans", "Recharge PINs", "Airtime PIN vouchers", "⌁"),
         ("cablePlans", "TV subscription", "Cable and television plans", "▣"),
         ("electricity", "Electricity", "Utility bill catalogue", "ϟ"),
         ("education", "Education", "Exam and education services", "▧"),
-        ("rechargePinPlans", "Recharge PINs", "Airtime PIN vouchers", "⌁"),
     )
-    services = []
+    other_services = []
     for key, name, description, icon in definitions:
         entries = (catalog or {}).get(key, []) if catalog is not None else []
-        services.append({
-            "key": key, "name": name, "description": description, "icon": icon,
-            "count": len(entries), "available": bool(entries),
-            "catalog_connected": catalog is not None,
+        other_services.append({
+            "key": key, "name": name, "description": description,
+            "icon": icon, "count": len(entries),
         })
     return render(request, "core/admin_services.html", {
-        "services": services, "catalog_connected": catalog is not None,
-        "catalog_error": catalog_error,
+        "networks": networks, "other_services": other_services,
+        "catalog_connected": catalog is not None, "catalog_error": catalog_error,
     })
-
 
 @login_required
 def transactions(request):
