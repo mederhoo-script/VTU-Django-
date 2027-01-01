@@ -18,7 +18,7 @@ from .forms import (
     CustomerRegistrationForm,
     DataPurchaseForm,
 )
-from .crypto import encrypt_secret
+from .crypto import encrypt_secret, encryption_is_configured
 from .demo_provider import get_demo_catalog, process_demo_purchase
 from .medersub import get_public_catalog, request_v1, MederSubAPIError
 
@@ -282,8 +282,8 @@ def api_settings(request):
         base_url = request.POST.get("api_base_url", "https://medersub.vercel.app/api/v1").strip()
         if key and not key.startswith("ms_live_"):
             messages.error(request, "That key format is not recognized. MederSub v1 keys begin with ms_live_.")
-        elif key and not settings.FIELD_ENCRYPTION_KEY:
-            messages.error(request, "API key encryption is not configured yet. Set FIELD_ENCRYPTION_KEY in the server environment first.")
+        elif key and not encryption_is_configured():
+            messages.error(request, "API key encryption is not configured yet. Set an owner encryption code in Django admin first.")
         elif not key and not (config and config.encrypted_api_key):
             messages.error(request, "Enter the v1 API key to connect the platform.")
         else:
