@@ -6,7 +6,7 @@ from django.contrib.auth.forms import UserCreationForm
 from django.conf import settings
 from django.core.exceptions import ValidationError
 
-from .crypto import encrypt_secret
+from .crypto import encrypt_secret, is_valid_fernet_key
 from .demo_provider import DATA_PLANS, NETWORKS
 from .models import BusinessProfile, PlatformConfiguration
 
@@ -63,8 +63,10 @@ class BusinessProfileForm(forms.ModelForm):
         key = self.cleaned_data.get("api_key", "")
         if key and not key.startswith("ms_live_"):
             raise ValidationError("MederSub v1 API keys begin with ms_live_.")
-        if key and not settings.FIELD_ENCRYPTION_KEY:
-            raise ValidationError("API key encryption is not configured on this deployment.")
+        if key and not is_valid_fernet_key(settings.FIELD_ENCRYPTION_KEY):
+            raise ValidationError(
+                "API key encryption is not configured correctly. Ask the site owner to set a valid FIELD_ENCRYPTION_KEY."
+            )
         return key
 
     def save_api_key(self):
