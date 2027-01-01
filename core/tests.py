@@ -15,6 +15,25 @@ class SecretEncryptionTests(TestCase):
         self.assertNotEqual(encrypted, key)
         self.assertEqual(decrypt_secret(encrypted), key)
 
+    def test_admin_form_saves_owner_code_and_api_key(self):
+        from .admin import PlatformConfigurationForm
+        from .models import PlatformConfiguration
+
+        owner_code = "my-own-secret-code-2027"
+        api_key = "ms_live_admin_form_key_test"
+        form = PlatformConfigurationForm(data={
+            "name": "MederSub v1",
+            "api_base_url": "https://medersub.vercel.app/api/v1",
+            "is_active": "on",
+            "encryption_secret": owner_code,
+            "api_key": api_key,
+        })
+        self.assertTrue(form.is_valid(), form.errors)
+        config = form.save()
+        self.assertTrue(config.encrypted_encryption_secret)
+        self.assertNotIn(owner_code, config.encrypted_encryption_secret)
+        self.assertEqual(decrypt_secret(config.encrypted_api_key), api_key)
+
     def test_owner_can_use_an_arbitrary_encryption_code_from_admin_configuration(self):
         from .models import PlatformConfiguration
 
