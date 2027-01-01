@@ -22,11 +22,12 @@ There is no central operator deployment, shared tenant database, tenant schema, 
 - Vercel account.
 - A PostgreSQL database that the business owner controls (for example, a separate Supabase project, Neon database or another PostgreSQL provider).
 - The business owner's own MederSub v1 API key.
-- A unique Django secret key and Fernet encryption key for this installation.
+- A unique Django secret key for this installation.
+- An owner-chosen private encryption code entered in the Django admin page.
 
 ## Deploy from your phone
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmederhoo-script%2FVTU-Django-&env=DB_NAME&env=DB_USER&env=DB_PASSWORD&env=DB_HOST&env=DB_PORT&env=DJANGO_SECRET_KEY&env=FIELD_ENCRYPTION_KEY)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmederhoo-script%2FVTU-Django-&env=DB_NAME&env=DB_USER&env=DB_PASSWORD&env=DB_HOST&env=DB_PORT&env=DJANGO_SECRET_KEY)
 
 1. Tap **Deploy to Vercel** and sign in to GitHub and Vercel.
 2. Import the project as a new repository under the business owner's GitHub account.
@@ -34,8 +35,9 @@ There is no central operator deployment, shared tenant database, tenant schema, 
 4. Enter the separate database environment variables described below. Enter the database password exactly as supplied; do not add quotes or URL-encode it.
 5. Deploy the project. On a Production deployment, Vercel automatically applies pending Django migrations before completing the build.
 6. Open `https://YOUR-DOMAIN/setup/` and create the first administrator account.
-7. Sign in and complete the business setup. Enter the business name, logo, colours, support details and the owner's MederSub API key.
-8. Use the admin dashboard to manage the installation.
+7. Sign in and open Django admin → MederSub v1 connection. Save a private owner encryption code (any strong phrase/code; it is not a Fernet key).
+8. Complete business setup and enter the owner's MederSub API key. The app encrypts it before storing it.
+9. Use the admin dashboard to manage the installation.
 
 The owner should keep control of their Vercel project, GitHub repository, database account and environment variables. Do not send database passwords or Django secrets to the template provider.
 
@@ -51,7 +53,7 @@ The owner should keep control of their Vercel project, GitHub repository, databa
 | `DJANGO_SECRET_KEY` | Yes | A unique, private Django signing secret for this installation. |
 | `DJANGO_DEBUG` | No | Keep `False` in production. |
 | `DJANGO_ALLOWED_HOSTS` | No | Comma-separated allowed hosts; defaults include Vercel domains. |
-| `FIELD_ENCRYPTION_KEY` | Yes to save API keys | A unique Fernet key used to encrypt the MederSub API key at rest. |
+| `FIELD_ENCRYPTION_KEY` | No (legacy only) | Optional backwards-compatibility key for installations created with the older encryption setup. New installations set an owner encryption code in Django admin instead. |
 | `MEDERSUB_V1_BASE_URL` | No | Defaults to the official MederSub v1 API URL. |
 | `VTU_DEMO_MODE` | No | Enables simulated airtime/data checkouts only when `DJANGO_DEBUG=True`; never sends orders or charges a wallet. |
 
@@ -65,14 +67,13 @@ For Supabase, use the host, port, database and user shown in that business owner
 
 Enter each value as a separate Vercel environment variable. Do not combine them into `DATABASE_URL`; do not put quote marks around the values. Django passes the password directly to the PostgreSQL driver, so characters such as `@`, `#`, `%` and `/` do not need URL encoding.
 
-Generate secrets locally with:
+Generate the `DJANGO_SECRET_KEY` locally with:
 
 ```bash
 python -c "import secrets; print(secrets.token_urlsafe(64))"
-python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
 ```
 
-Use the first output for `DJANGO_SECRET_KEY` and the second for `FIELD_ENCRYPTION_KEY`. Keep both private and back them up securely. Losing the encryption key means the saved MederSub API key cannot be decrypted.
+Keep it private and back it up securely. The owner encryption code is entered in Django admin and is stored encrypted using `DJANGO_SECRET_KEY`. Keep both the Django secret and owner code safe. If either is lost, saved API credentials may become unrecoverable.
 
 For local development, set `DJANGO_DEBUG=True` and omit all `DB_*` variables to use the local SQLite database. Production requires PostgreSQL.
 
