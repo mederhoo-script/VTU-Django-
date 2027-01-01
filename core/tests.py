@@ -4,7 +4,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from unittest.mock import patch
 
-from .crypto import encrypt_secret, decrypt_secret
+from .crypto import encrypt_secret, decrypt_secret, encrypt_owner_secret
 
 
 class SecretEncryptionTests(TestCase):
@@ -14,6 +14,20 @@ class SecretEncryptionTests(TestCase):
         encrypted = encrypt_secret(key)
         self.assertNotEqual(encrypted, key)
         self.assertEqual(decrypt_secret(encrypted), key)
+
+    def test_owner_can_use_an_arbitrary_encryption_code_from_admin_configuration(self):
+        from .models import PlatformConfiguration
+
+        owner_code = "my-private-medersub-code-2027"
+        config = PlatformConfiguration.objects.create(
+            encrypted_encryption_secret=encrypt_owner_secret(owner_code),
+            encryption_salt="00112233445566778899aabbccddeeff",
+        )
+        api_key = "ms_live_owner_defined_secret_test"
+        encrypted = encrypt_secret(api_key)
+        self.assertNotEqual(encrypted, api_key)
+        self.assertEqual(decrypt_secret(encrypted), api_key)
+        self.assertNotIn(owner_code, config.encrypted_encryption_secret)
 
     @override_settings(FIELD_ENCRYPTION_KEY="not-a-valid-fernet-key")
     def test_invalid_encryption_key_is_reported_as_configuration_error(self):
