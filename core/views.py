@@ -103,6 +103,38 @@ def services(request):
     counts = {key: len(catalog.get(key, [])) for key in ("airtime", "dataPlans", "cablePlans", "electricity", "education", "rechargePinPlans")} if catalog else {}
     return render(request, "core/services.html", {"catalog": catalog, "catalog_counts": counts, "catalog_error": error, "data_plans": (catalog or {}).get("dataPlans", [])[:18]})
 
+@login_required
+@user_passes_test(lambda user: user.is_staff)
+def admin_services(request):
+    """Read-only service overview; pricing and activation controls are not implemented."""
+    catalog = None
+    catalog_error = None
+    try:
+        payload = get_public_catalog()
+        catalog = payload.get("data", {})
+    except MederSubAPIError as exc:
+        catalog_error = str(exc)
+    definitions = (
+        ("airtime", "Airtime", "Mobile network top-ups", "▰"),
+        ("dataPlans", "Data", "Mobile internet bundles", "◉"),
+        ("cablePlans", "TV subscription", "Cable and television plans", "▣"),
+        ("electricity", "Electricity", "Utility bill catalogue", "ϟ"),
+        ("education", "Education", "Exam and education services", "▧"),
+        ("rechargePinPlans", "Recharge PINs", "Airtime PIN vouchers", "⌁"),
+    )
+    services = []
+    for key, name, description, icon in definitions:
+        entries = (catalog or {}).get(key, []) if catalog is not None else []
+        services.append({
+            "key": key, "name": name, "description": description, "icon": icon,
+            "count": len(entries), "available": bool(entries),
+            "catalog_connected": catalog is not None,
+        })
+    return render(request, "core/admin_services.html", {
+        "services": services, "catalog_connected": catalog is not None,
+        "catalog_error": catalog_error,
+    })
+
 
 @login_required
 def transactions(request):
