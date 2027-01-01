@@ -6,8 +6,8 @@ from .models import PlatformConfiguration, Transaction, BusinessProfile
 
 
 class PlatformConfigurationForm(forms.ModelForm):
-    api_key = forms.CharField(required=False, strip=True, widget=forms.PasswordInput(render_value=False), help_text="Paste the MederSub v1 API key. It is encrypted before saving and never displayed again.")
     encryption_secret = forms.CharField(required=False, strip=True, widget=forms.PasswordInput(render_value=False, attrs={"autocomplete": "new-password"}), help_text="Choose any private phrase/code. It is encrypted before storage and never displayed again. Keep it safe; changing it requires re-entering the API key.")
+    api_key = forms.CharField(required=False, strip=True, widget=forms.PasswordInput(render_value=False), help_text="Paste the MederSub v1 API key. It is encrypted before saving and never displayed again.")
 
     def clean_api_key(self):
         key = self.cleaned_data.get("api_key", "")
