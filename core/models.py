@@ -17,6 +17,8 @@ class SetupGuard(models.Model):
 class PlatformConfiguration(models.Model):
     name = models.CharField(max_length=80, default="MederSub v1")
     encrypted_api_key = models.TextField(blank=True)
+    encrypted_encryption_secret = models.TextField(blank=True, help_text="Owner-provided encryption phrase, encrypted using the Django server secret.")
+    encryption_salt = models.CharField(max_length=64, blank=True)
     api_base_url = models.URLField(default="https://medersub.vercel.app/api/v1")
     is_active = models.BooleanField(default=True)
     updated_at = models.DateTimeField(auto_now=True)
