@@ -1,22 +1,20 @@
 from django import forms
-from django.conf import settings
 from django.contrib import admin
 from django.core.exceptions import ValidationError
-from .crypto import encrypt_secret, is_valid_fernet_key
+from .crypto import encrypt_secret, encrypt_owner_secret, encryption_is_configured
 from .models import PlatformConfiguration, Transaction, BusinessProfile
 
 
 class PlatformConfigurationForm(forms.ModelForm):
     api_key = forms.CharField(required=False, strip=True, widget=forms.PasswordInput(render_value=False), help_text="Paste the MederSub v1 API key. It is encrypted before saving and never displayed again.")
+    encryption_secret = forms.CharField(required=False, strip=True, widget=forms.PasswordInput(render_value=False, attrs={"autocomplete": "new-password"}), help_text="Choose any private phrase/code. It is encrypted before storage and never displayed again. Keep it safe; changing it requires re-entering the API key.")
 
     def clean_api_key(self):
         key = self.cleaned_data.get("api_key", "")
         if key and not key.startswith("ms_live_"):
             raise ValidationError("MederSub v1 API keys must begin with ms_live_.")
-        if key and not is_valid_fernet_key(settings.FIELD_ENCRYPTION_KEY):
-            raise ValidationError(
-                "Set a valid Fernet FIELD_ENCRYPTION_KEY in the server environment before saving API credentials."
-            )
+        if key and not (self.cleaned_data.get("encryption_secret") or encryption_is_configured()):
+            raise ValidationError("Enter an owner encryption code below before saving API credentials.")
         return key
 
     class Meta:
@@ -25,15 +23,23 @@ class PlatformConfigurationForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["api_key"].required = not bool(self.instance and self.instance.pk and self.instance.encrypted_api_key)
+        self.fields["api_key"].required = False
 
     def save(self, commit=True):
         obj = super().save(commit=False)
         key = self.cleaned_data.get("api_key")
+        secret = self.cleaned_data.get("encryption_secret")
+        if secret and obj.encrypted_api_key and not key:
+            raise ValidationError("Re-enter the MederSub API key when changing the encryption code, so it can be encrypted with the new code.")
+        if secret:
+            import secrets
+            obj.encryption_salt = secrets.token_hex(16)
+            obj.encrypted_encryption_secret = encrypt_owner_secret(secret)
         if key:
-            obj.encrypted_api_key = encrypt_secret(key)
-        if not obj.encrypted_api_key:
-            raise ValidationError("An API key is required.")
+            if secret:
+                obj.encrypted_api_key = encrypt_secret(key, secret=secret, salt=obj.encryption_salt)
+            else:
+                obj.encrypted_api_key = encrypt_secret(key)
         if commit:
             obj.save()
         return obj
@@ -43,7 +49,7 @@ class PlatformConfigurationForm(forms.ModelForm):
 class PlatformConfigurationAdmin(admin.ModelAdmin):
     form = PlatformConfigurationForm
     list_display = ("name", "api_base_url", "is_active", "updated_at")
-    fields = ("name", "api_base_url", "is_active", "api_key", "updated_at")
+    fields = ("name", "api_base_url", "is_active", "encryption_secret", "api_key", "updated_at")
     readonly_fields = ("updated_at",)
 
     def has_add_permission(self, request):
