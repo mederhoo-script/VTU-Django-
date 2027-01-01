@@ -1,5 +1,5 @@
 # VTU-Django
-
+ 
 A self-hosted, white-label VTU business platform powered by the MederSub v1 API.
 
 **Every business owns an independent installation.** Each owner deploys their own copy of this project, connects their own database and manages their own customers, balances, transactions, branding, staff and settings. MederSub is the VTU engine/API provider only; it does not host this installation's customer-facing website or database.
