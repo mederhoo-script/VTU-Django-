@@ -2,7 +2,7 @@ from django import forms
 from django.conf import settings
 from django.contrib import admin
 from django.core.exceptions import ValidationError
-from .crypto import encrypt_secret
+from .crypto import encrypt_secret, is_valid_fernet_key
 from .models import PlatformConfiguration, Transaction, BusinessProfile
 
 
@@ -13,8 +13,10 @@ class PlatformConfigurationForm(forms.ModelForm):
         key = self.cleaned_data.get("api_key", "")
         if key and not key.startswith("ms_live_"):
             raise ValidationError("MederSub v1 API keys must begin with ms_live_.")
-        if key and not settings.FIELD_ENCRYPTION_KEY:
-            raise ValidationError("Set FIELD_ENCRYPTION_KEY in the server environment before saving API credentials.")
+        if key and not is_valid_fernet_key(settings.FIELD_ENCRYPTION_KEY):
+            raise ValidationError(
+                "Set a valid Fernet FIELD_ENCRYPTION_KEY in the server environment before saving API credentials."
+            )
         return key
 
     class Meta:
