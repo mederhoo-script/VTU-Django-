@@ -396,3 +396,49 @@ class CustomerRegistrationProfileTests(TestCase):
         self.assertRedirects(response, reverse("dashboard"))
         customer = get_user_model().objects.get(username="minimal-customer")
         self.assertEqual(customer.email, "")
+
+
+class AdminServicesPageTests(TestCase):
+    def setUp(self):
+        self.owner = get_user_model().objects.create_superuser(
+            username="services-owner", email="services-owner@example.com", password="StrongPass!9274"
+        )
+        self.customer = get_user_model().objects.create_user(
+            username="services-customer", password="StrongPass!9274"
+        )
+
+    def test_admin_services_requires_staff(self):
+        self.client.force_login(self.customer)
+        response = self.client.get("/admin/services/")
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/accounts/login/", response.url)
+
+    @patch("core.views.get_public_catalog", return_value={"data": {
+        "airtime": [{"network": "MTN"}],
+        "dataPlans": [{"network": "MTN"}],
+        "cablePlans": [],
+        "electricity": [{"provider": "IKEDC"}],
+        "education": [],
+        "rechargePinPlans": [{"network": "Airtel"}],
+    }})
+    def test_owner_sees_supported_service_catalogue_counts(self, mock_catalog):
+        self.client.force_login(self.owner)
+        response = self.client.get("/admin/services/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Service management")
+        self.assertContains(response, "Airtime")
+        self.assertContains(response, "Data")
+        self.assertContains(response, "TV subscription")
+        self.assertContains(response, "Recharge PINs")
+        self.assertNotContains(response, "Telegram")
+        self.assertNotContains(response, "AHM7")
+        self.assertNotContains(response, "Enable service")
+
+    def test_admin_services_handles_catalogue_unavailable(self):
+        from core.medersub import MederSubAPIError
+        with patch("core.views.get_public_catalog", side_effect=MederSubAPIError("API not connected")):
+            self.client.force_login(self.owner)
+            response = self.client.get("/admin/services/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Catalogue unavailable")
+        self.assertContains(response, "API not connected")
