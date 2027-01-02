@@ -38,6 +38,10 @@ class PlatformConfigurationForm(forms.ModelForm):
             cleaned.get("encryption_secret") or encryption_is_configured()
         ):
             raise ValidationError("Set an owner encryption code before saving BillStack credentials.")
+        if cleaned.get("billstack_enabled") and not (
+            cleaned.get("billstack_api_key") or (self.instance.pk and self.instance.encrypted_billstack_api_key)
+        ):
+            raise ValidationError("Save the BillStack API key before enabling BillStack funding.")
         if cleaned.get("encryption_secret") and self.instance.pk:
             required = (
                 ("api_key", self.instance.encrypted_api_key),
