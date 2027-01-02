@@ -23,7 +23,7 @@ class PlatformConfiguration(models.Model):
     encrypted_billstack_api_key = models.TextField(blank=True)
     encrypted_billstack_webhook_secret = models.TextField(blank=True)
     billstack_enabled = models.BooleanField(default=False)
-    billstack_auto_funding = models.BooleanField(default=True)
+    billstack_auto_funding = models.BooleanField(default=True, help_text="Automatically provision the default bank account when a customer opens the funding page and has complete contact details.")
     billstack_default_bank = models.CharField(
         max_length=20,
         default="PROVIDUS",
