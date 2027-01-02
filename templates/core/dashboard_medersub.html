@@ -13,21 +13,21 @@
   </section>
 
   <section class="ms-wallet-card" aria-labelledby="ms-wallet-title">
-    <div class="ms-wallet-top"><span id="ms-wallet-title">BALANCES</span><span class="ms-wallet-status">Wallet setup pending</span></div>
+    <div class="ms-wallet-top"><span id="ms-wallet-title">WALLET BALANCE</span><span class="ms-wallet-status">Customer wallet</span></div>
     <div class="ms-wallet-balances">
-      <div><span class="ms-wallet-label">Main Wallet</span><strong>Not connected</strong></div>
+      <div><span class="ms-wallet-label">Available balance</span><strong>₦{{ wallet.balance|floatformat:2 }}</strong></div>
       <div><span class="ms-wallet-label">Reward Balance</span><strong>Not available</strong></div>
     </div>
     <div class="ms-wallet-actions">
-      <span class="ms-wallet-disabled" aria-disabled="true">＋ &nbsp; Fund Wallet · Not enabled</span>
+      <a class="ms-wallet-disabled" href="{% url 'billstack_accounts' %}">＋ &nbsp; Fund Wallet</a>
       <span class="ms-wallet-disabled ms-wallet-transfer" aria-disabled="true">↗ &nbsp; Transfer · Not enabled</span>
     </div>
   </section>
 
   <section class="ms-bank-card" aria-label="Virtual bank account status">
     <span class="ms-bank-icon" aria-hidden="true">▣</span>
-    <div><b>Dedicated Bank Account</b><p>Virtual account setup is not configured for this installation yet.</p></div>
-    <span class="ms-bank-state">Not configured</span>
+    <div><b>Dedicated Bank Account</b><p>{% if billstack_accounts %}{{ billstack_accounts|length }} account{{ billstack_accounts|length|pluralize }} ready for transfers.{% else %}Generate a dedicated bank account to fund your wallet.{% endif %}</p></div>
+    <a class="ms-bank-state" href="{% url 'billstack_accounts' %}">{% if billstack_accounts %}View account{% else %}Set up{% endif %}</a>
   </section>
 
   <section class="ms-section-heading">
