@@ -100,8 +100,8 @@ class CustomerProfileForm(forms.ModelForm):
         self.fields["phone_number"].initial = contact.phone_number if contact else ""
 
     def clean_phone_number(self):
-        number = re.sub(r"[\\s-]", "", self.cleaned_data.get("phone_number", ""))
-        if number and not re.fullmatch(r"(?:0\\d{10}|\\+?234\\d{10})", number):
+        number = re.sub(r"[\s-]", "", self.cleaned_data.get("phone_number", ""))
+        if number and not re.fullmatch(r"(?:0\d{10}|\+?234\d{10})", number):
             raise ValidationError("Enter an 11-digit Nigerian number or a number beginning with +234.")
         return number
 
