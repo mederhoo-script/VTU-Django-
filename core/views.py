@@ -477,6 +477,17 @@ def billstack_accounts(request):
     accounts = BillStackVirtualAccount.objects.filter(user=request.user)
     wallet, _ = Wallet.objects.get_or_create(user=request.user)
     error = None
+    if request.method == "GET" and config and config.billstack_auto_funding and not accounts.exists():
+        contact = CustomerContact.objects.filter(user=request.user).first()
+        if contact and contact.phone_number and request.user.email:
+            try:
+                auto_bank = config.billstack_default_bank
+                if auto_bank == "PALMPAY":
+                    auto_bank = "PROVIDUS"
+                provision_virtual_account(config, request.user, contact.phone_number, auto_bank)
+                accounts = BillStackVirtualAccount.objects.filter(user=request.user)
+            except BillStackError as exc:
+                error = str(exc)
     if request.method == "POST":
         if not config:
             error = "BillStack virtual accounts are not enabled by the business owner."
