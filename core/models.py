@@ -93,3 +93,58 @@ class Transaction(models.Model):
 
     def __str__(self):
         return f"{self.reference} · {self.status}"
+
+
+class Wallet(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="vtu_wallet")
+    balance = models.DecimalField(max_digits=14, decimal_places=2, default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.user} · ₦{self.balance}"
+
+
+class WalletLedger(models.Model):
+    class EntryType(models.TextChoices):
+        DEPOSIT = "deposit", "Deposit"
+        PURCHASE = "purchase", "Purchase"
+        REFUND = "refund", "Refund"
+        ADJUSTMENT = "adjustment", "Adjustment"
+
+    wallet = models.ForeignKey(Wallet, on_delete=models.PROTECT, related_name="entries")
+    reference = models.CharField(max_length=140, unique=True)
+    entry_type = models.CharField(max_length=16, choices=EntryType.choices)
+    amount = models.DecimalField(max_digits=14, decimal_places=2)
+    balance_after = models.DecimalField(max_digits=14, decimal_places=2)
+    description = models.CharField(max_length=180, blank=True)
+    metadata = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.reference} · {self.amount}"
+
+
+class BillStackVirtualAccount(models.Model):
+    class Status(models.TextChoices):
+        ACTIVE = "active", "Active"
+        PENDING = "pending", "Pending"
+        INACTIVE = "inactive", "Inactive"
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="billstack_accounts")
+    merchant_reference = models.CharField(max_length=120, unique=True)
+    account_number = models.CharField(max_length=20, unique=True)
+    account_name = models.CharField(max_length=160)
+    bank_name = models.CharField(max_length=100)
+    bank_code = models.CharField(max_length=20)
+    status = models.CharField(max_length=16, choices=Status.choices, default=Status.ACTIVE)
+    raw_response = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at"]
+
+    def __str__(self):
+        return f"{self.bank_name} · {self.account_number}"
