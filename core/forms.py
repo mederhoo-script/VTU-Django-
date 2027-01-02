@@ -72,7 +72,7 @@ class BusinessProfileForm(forms.ModelForm):
             return
         config = PlatformConfiguration.objects.first() or PlatformConfiguration()
         config.encrypted_api_key = encrypt_secret(key)
-        config.api_base_url = "https://medersub.vercel.app/api/v1"
+        config.api_base_url = config.api_base_url or "https://medersub.vercel.app/api/v1"
         config.is_active = True
         config.save()
 
