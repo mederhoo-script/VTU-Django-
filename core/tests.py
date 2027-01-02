@@ -1,4 +1,7 @@
 from cryptography.fernet import Fernet
+from decimal import Decimal
+
+TEST_FIELD_ENCRYPTION_KEY = Fernet.generate_key().decode()
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -586,8 +589,8 @@ class AdminServicesPageTests(TestCase):
 
 
 
+@override_settings(FIELD_ENCRYPTION_KEY=TEST_FIELD_ENCRYPTION_KEY)
 class BillStackWebhookTests(TestCase):
-    @override_settings(FIELD_ENCRYPTION_KEY=Fernet.generate_key().decode())
     def setUp(self):
         from .crypto import encrypt_secret
         from .models import PlatformConfiguration, BillStackVirtualAccount
