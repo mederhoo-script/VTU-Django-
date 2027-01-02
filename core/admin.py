@@ -6,40 +6,49 @@ from .models import PlatformConfiguration, Transaction, BusinessProfile
 
 
 class PlatformConfigurationForm(forms.ModelForm):
-    encryption_secret = forms.CharField(required=False, strip=True, widget=forms.PasswordInput(render_value=False, attrs={"autocomplete": "new-password"}), help_text="Choose any private phrase/code. It is encrypted before storage and never displayed again. Keep it safe; changing it requires re-entering the API key.")
-    api_key = forms.CharField(required=False, strip=True, widget=forms.PasswordInput(render_value=False), help_text="Paste the MederSub v1 API key. It is encrypted before saving and never displayed again.")
+    encryption_secret = forms.CharField(required=False, strip=True, widget=forms.PasswordInput(render_value=False, attrs={"autocomplete": "new-password"}), help_text="Choose a private phrase/code. It is encrypted before storage and never displayed again.")
+    api_key = forms.CharField(required=False, strip=True, widget=forms.PasswordInput(render_value=False), help_text="MederSub v1 API key. Leave blank to keep the saved key.")
+    billstack_api_key = forms.CharField(required=False, strip=True, widget=forms.PasswordInput(render_value=False), help_text="BillStack API key. Leave blank to keep the saved key.")
+    billstack_webhook_secret = forms.CharField(required=False, strip=True, widget=forms.PasswordInput(render_value=False), help_text="BillStack webhook signing secret. Leave blank to keep the saved secret.")
+
+    class Meta:
+        model = PlatformConfiguration
+        fields = ("name", "api_base_url", "billstack_enabled", "billstack_auto_funding", "billstack_default_bank", "is_active")
 
     def clean_api_key(self):
         key = self.cleaned_data.get("api_key", "")
         if key and not key.startswith("ms_live_"):
             raise ValidationError("MederSub v1 API keys must begin with ms_live_.")
         if key and not (self.cleaned_data.get("encryption_secret") or encryption_is_configured()):
-            raise ValidationError("Enter an owner encryption code below before saving API credentials.")
+            raise ValidationError("Enter an owner encryption code before saving API credentials.")
         return key
 
-    class Meta:
-        model = PlatformConfiguration
-        fields = ("name", "api_base_url", "is_active")
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.fields["api_key"].required = False
+    def clean(self):
+        cleaned = super().clean()
+        if (cleaned.get("billstack_api_key") or cleaned.get("billstack_webhook_secret")) and not (
+            cleaned.get("encryption_secret") or encryption_is_configured()
+        ):
+            raise ValidationError("Set an owner encryption code before saving BillStack credentials.")
+        return cleaned
 
     def save(self, commit=True):
         obj = super().save(commit=False)
         key = self.cleaned_data.get("api_key")
         secret = self.cleaned_data.get("encryption_secret")
-        if secret and obj.encrypted_api_key and not key:
-            raise ValidationError("Re-enter the MederSub API key when changing the encryption code, so it can be encrypted with the new code.")
+        billstack_key = self.cleaned_data.get("billstack_api_key")
+        webhook_secret = self.cleaned_data.get("billstack_webhook_secret")
+        if secret and (obj.encrypted_api_key or obj.encrypted_billstack_api_key or obj.encrypted_billstack_webhook_secret) and not (key or billstack_key or webhook_secret):
+            raise ValidationError("Re-enter the credentials you want to retain when changing the encryption code.")
         if secret:
             import secrets
             obj.encryption_salt = secrets.token_hex(16)
             obj.encrypted_encryption_secret = encrypt_owner_secret(secret)
         if key:
-            if secret:
-                obj.encrypted_api_key = encrypt_secret(key, secret=secret, salt=obj.encryption_salt)
-            else:
-                obj.encrypted_api_key = encrypt_secret(key)
+            obj.encrypted_api_key = encrypt_secret(key, secret=secret, salt=obj.encryption_salt) if secret else encrypt_secret(key)
+        if billstack_key:
+            obj.encrypted_billstack_api_key = encrypt_secret(billstack_key, secret=secret, salt=obj.encryption_salt) if secret else encrypt_secret(billstack_key)
+        if webhook_secret:
+            obj.encrypted_billstack_webhook_secret = encrypt_secret(webhook_secret, secret=secret, salt=obj.encryption_salt) if secret else encrypt_secret(webhook_secret)
         if commit:
             obj.save()
         return obj
@@ -48,8 +57,12 @@ class PlatformConfigurationForm(forms.ModelForm):
 @admin.register(PlatformConfiguration)
 class PlatformConfigurationAdmin(admin.ModelAdmin):
     form = PlatformConfigurationForm
-    list_display = ("name", "api_base_url", "is_active", "updated_at")
-    fields = ("name", "api_base_url", "is_active", "encryption_secret", "api_key", "updated_at")
+    list_display = ("name", "api_base_url", "billstack_enabled", "billstack_default_bank", "is_active", "updated_at")
+    fields = (
+        "name", "api_base_url", "is_active", "encryption_secret", "api_key",
+        "billstack_enabled", "billstack_auto_funding", "billstack_default_bank",
+        "billstack_api_key", "billstack_webhook_secret", "updated_at",
+    )
     readonly_fields = ("updated_at",)
 
     def has_add_permission(self, request):
