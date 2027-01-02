@@ -4,7 +4,7 @@ from .crypto import decrypt_secret
 from .models import PlatformConfiguration
 
 BILLSTACK_API_BASE = "https://api.billstack.co/v2/thirdparty"
-SUPPORTED_BANKS = ("PROVIDUS", "9PSB", "SAFEHAVEN", "BANKLY", "PALMPAY")
+SUPPORTED_BANKS = ("PROVIDUS", "9PSB", "SAFEHAVEN", "BANKLY")
 
 
 class BillStackError(Exception):
@@ -75,8 +75,6 @@ def provision_virtual_account(config, user, phone_number, bank):
     bank = str(bank or "").strip().upper()
     if bank not in SUPPORTED_BANKS:
         raise BillStackError("Select a supported BillStack bank.")
-    if bank == "PALMPAY":
-        raise BillStackError("PalmPay account creation requires a separate BVN verification step, which is not enabled in this installation.")
     if not user.email:
         raise BillStackError("Add an email address to your profile before creating a virtual account.")
     phone = "".join(char for char in str(phone_number or "") if char.isdigit())
