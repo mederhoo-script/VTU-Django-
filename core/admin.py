@@ -15,6 +15,15 @@ class PlatformConfigurationForm(forms.ModelForm):
         model = PlatformConfiguration
         fields = ("name", "api_base_url", "billstack_enabled", "billstack_auto_funding", "billstack_default_bank", "is_active")
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["billstack_default_bank"].required = False
+        if not self.is_bound:
+            self.fields["billstack_default_bank"].initial = self.instance.billstack_default_bank or "PROVIDUS"
+
+    def clean_billstack_default_bank(self):
+        return self.cleaned_data.get("billstack_default_bank") or "PROVIDUS"
+
     def clean_api_key(self):
         key = self.cleaned_data.get("api_key", "")
         if key and not key.startswith("ms_live_"):
