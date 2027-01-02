@@ -32,7 +32,6 @@ class PlatformConfiguration(models.Model):
             ("9PSB", "9PSB"),
             ("SAFEHAVEN", "SafeHaven"),
             ("BANKLY", "Bankly"),
-            ("PALMPAY", "PalmPay"),
         ],
     )
     is_active = models.BooleanField(default=True)
