@@ -94,6 +94,5 @@ CSRF_COOKIE_SECURE = not DEBUG
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "dashboard"
 LOGOUT_REDIRECT_URL = "login"
-MEDERSUB_V1_BASE_URL = os.getenv("MEDERSUB_V1_BASE_URL", "https://medersub.vercel.app/api/v1").rstrip("/")
 FIELD_ENCRYPTION_KEY = os.getenv("FIELD_ENCRYPTION_KEY", "")
 DEMO_PURCHASES_ENABLED = DEBUG and os.getenv("VTU_DEMO_MODE", "False").lower() == "true"
