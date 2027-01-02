@@ -54,7 +54,7 @@ The owner should keep control of their Vercel project, GitHub repository, databa
 | `DJANGO_DEBUG` | No | Keep `False` in production. |
 | `DJANGO_ALLOWED_HOSTS` | No | Comma-separated allowed hosts; defaults include Vercel domains. |
 | `FIELD_ENCRYPTION_KEY` | No (legacy only) | Optional backwards-compatibility key for installations created with the older encryption setup. New installations set an owner encryption code in Django admin instead. |
-| `MEDERSUB_V1_BASE_URL` | No | Defaults to the official MederSub v1 API URL. |
+
 | `VTU_DEMO_MODE` | No | Enables simulated airtime/data checkouts only when `DJANGO_DEBUG=True`; never sends orders or charges a wallet. |
 
 For Supabase, use the host, port, database and user shown in that business owner's own project's **Connect → Session Pooler** details. For example:
@@ -104,23 +104,31 @@ Vercel then applies the committed migration on the next Production deployment. F
 - Public registration always creates a normal customer account, never a staff user or superuser.
 - Further staff accounts must be created by an authenticated administrator.
 
-## MederSub connection and wallet ownership
+## MederSub, customer wallets and BillStack funding
 
-The business owner configures their own MederSub v1 API key in the staff-only API Setup page. The key stays server-side and is encrypted before it is stored.
+The business owner configures the MederSub v1 API URL and their own API key in the installation's staff/admin settings. The API key stays server-side and is encrypted in the installation database. It authenticates only the business owner's MederSub account and upstream wallet; customers do not need MederSub accounts or API keys.
 
-The key authenticates the business owner's MederSub profile and wallet. It does not create an individual MederSub wallet for each customer of the self-hosted website. The installation must keep its own customer funding/balance ledger and reconcile customer orders against the owner's MederSub wallet. Do not enable live purchase submissions until customer funding, wallet accounting, order handling, refunds and reconciliation are implemented and tested.
+Each customer has a separate local wallet in this installation. The customer wallet is not the business owner's MederSub wallet. BillStack API credentials, webhook secret, enablement and default bank are configured in Django admin → MederSub v1 connection. Credentials are encrypted before storage.
 
-The main MederSub platform remains the source of truth for service catalogue, service IDs, pricing, provider routing and supplier processing.
+Set the BillStack callback/webhook URL in the BillStack merchant dashboard to:
+
+`https://YOUR-DOMAIN/webhooks/billstack/`
+
+The webhook verifies BillStack's timestamped HMAC-SHA256 signature, checks the event, NGN currency, account reference and account number, then credits the local customer wallet and records a unique ledger entry. Repeated notifications with the same BillStack payment reference do not credit the wallet twice. Customers add their phone number under Profile before generating a dedicated virtual account.
+
+The main MederSub platform remains the source of truth for service catalogue, service IDs, pricing, provider routing and supplier processing. Customer purchase submissions remain disabled until wallet reservations, purchase idempotency, refunds and upstream reconciliation are implemented and tested.
 
 ## Current implementation status
 
 - Independent self-hosted deployment model.
 - Per-installation business branding and owner setup.
 - First administrator setup and customer registration.
-- Staff-only MederSub API configuration with encrypted key storage.
-- Read-only live catalogue retrieval.
-- Read-only MederSub balance connection test.
-- Production-only automatic migrations in the Vercel build script.
-- Preview deployments skip database migrations.
-- Live purchase submissions remain disabled during development; no real purchases are performed.
+- Staff/admin configuration for MederSub and BillStack with encrypted credentials.
+- Customer wallet balances and an append-only funding ledger.
+- BillStack dedicated-account provisioning, with customer phone details stored in the installation database.
+- Signed, replay-window-checked and idempotent BillStack payment webhook credits.
+- Customer wallet funding page and dashboard balance display.
+- Read-only live catalogue retrieval and MederSub balance connection test.
+- Production-only automatic migrations in the Vercel build script; preview deployments skip database migrations.
+- BillStack has not yet been tested with a live merchant account. Live VTU purchases remain disabled; no real purchases or payments have been made during development.
 - Airtime and data checkout pages support a local-only demo provider when both `DJANGO_DEBUG=True` and `VTU_DEMO_MODE=True`. The mock writes clearly labeled simulated transaction history and never contacts a network or charges a wallet. Production keeps this mode disabled and rejects checkout submissions.
