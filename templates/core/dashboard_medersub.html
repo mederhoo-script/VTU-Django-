@@ -45,7 +45,7 @@
 
   <aside class="ms-announcement" aria-label="Platform notice">
     <span aria-hidden="true">ⓘ</span>
-    <p>{% if demo_mode %}Local demo mode is on. Airtime and data orders are simulated for testing; no payment is taken and no service is delivered.{% else %}Purchases and wallet funding are currently unavailable while this installation is being configured. No payment or purchase will be taken from this account.{% endif %}</p>
+    <p>{% if demo_mode %}Local demo mode is on. Airtime and data orders are simulated for testing; no payment is taken and no service is delivered.{% elif billstack_enabled %}Your wallet can be funded through your dedicated BillStack bank account. Airtime and data purchases will be enabled after the purchase and refund safeguards are completed.{% else %}Wallet funding and purchases are currently unavailable while this installation is being configured. No payment or purchase will be taken from this account.{% endif %}</p>
   </aside>
 
   <section class="ms-section-heading ms-activity-heading">
