@@ -27,6 +27,7 @@ from .forms import (
 from .crypto import encrypt_secret, encryption_is_configured, decrypt_secret
 from .demo_provider import get_demo_catalog, process_demo_purchase
 from .medersub import get_public_catalog, request_v1, MederSubAPIError
+from .billstack import provision_virtual_account, BillStackError
 
 
 class InitialAdminForm(UserCreationForm):
@@ -86,6 +87,8 @@ def dashboard(request):
         return redirect("owner_setup")
     qs = Transaction.objects.filter(user=request.user)
     profile = BusinessProfile.objects.first()
+    wallet, _ = Wallet.objects.get_or_create(user=request.user)
+    billstack_accounts = BillStackVirtualAccount.objects.filter(user=request.user)
     theme = profile.dashboard_theme if profile else BusinessProfile.DashboardTheme.MEDERSUB
     template = "core/dashboard_medersub.html" if theme == BusinessProfile.DashboardTheme.MEDERSUB else "core/dashboard.html"
     return render(request, template, {
@@ -94,6 +97,8 @@ def dashboard(request):
         "pending_transactions": qs.filter(status="pending").count(),
         "recent_transactions": qs[:6],
         "demo_mode": settings.DEMO_PURCHASES_ENABLED,
+        "wallet": wallet,
+        "billstack_accounts": billstack_accounts,
     })
 
 
@@ -448,3 +453,36 @@ def billstack_webhook(request):
         return JsonResponse({"error": "Unable to process payment. Please retry."}, status=500)
 
     return JsonResponse({"received": True, "credited": str(amount), "reference": payment_reference}, status=200)
+
+
+
+@login_required
+def billstack_accounts(request):
+    config = PlatformConfiguration.objects.filter(is_active=True, billstack_enabled=True).first()
+    accounts = BillStackVirtualAccount.objects.filter(user=request.user)
+    wallet, _ = Wallet.objects.get_or_create(user=request.user)
+    error = None
+    if request.method == "POST":
+        if not config:
+            error = "BillStack virtual accounts are not enabled by the business owner."
+        else:
+            contact = CustomerContact.objects.filter(user=request.user).first()
+            try:
+                provision_virtual_account(
+                    config,
+                    request.user,
+                    contact.phone_number if contact else "",
+                    request.POST.get("bank") or config.billstack_default_bank,
+                )
+                messages.success(request, "Your dedicated bank account is ready.")
+                return redirect("billstack_accounts")
+            except BillStackError as exc:
+                error = str(exc)
+    return render(request, "core/billstack_accounts.html", {
+        "accounts": accounts,
+        "wallet": wallet,
+        "billstack_enabled": bool(config),
+        "default_bank": config.billstack_default_bank if config else "",
+        "enabled_banks": [code for code, label in PlatformConfiguration._meta.get_field("billstack_default_bank").choices],
+        "error": error,
+    })
