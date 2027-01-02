@@ -20,6 +20,21 @@ class PlatformConfiguration(models.Model):
     encrypted_encryption_secret = models.TextField(blank=True, help_text="Owner-provided encryption phrase, encrypted using the Django server secret.")
     encryption_salt = models.CharField(max_length=64, blank=True)
     api_base_url = models.URLField(default="https://medersub.vercel.app/api/v1")
+    encrypted_billstack_api_key = models.TextField(blank=True)
+    encrypted_billstack_webhook_secret = models.TextField(blank=True)
+    billstack_enabled = models.BooleanField(default=False)
+    billstack_auto_funding = models.BooleanField(default=True)
+    billstack_default_bank = models.CharField(
+        max_length=20,
+        default="PROVIDUS",
+        choices=[
+            ("PROVIDUS", "Providus"),
+            ("9PSB", "9PSB"),
+            ("SAFEHAVEN", "SafeHaven"),
+            ("BANKLY", "Bankly"),
+            ("PALMPAY", "PalmPay"),
+        ],
+    )
     is_active = models.BooleanField(default=True)
     updated_at = models.DateTimeField(auto_now=True)
 
