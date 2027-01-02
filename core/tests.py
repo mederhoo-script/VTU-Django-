@@ -664,3 +664,36 @@ class BillStackWebhookTests(TestCase):
     def test_invalid_signature_is_rejected(self):
         response = self._post_payment(signature_override="0" * 64)
         self.assertEqual(response.status_code, 401)
+
+
+
+class CustomerContactProfileTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username="contact-customer", email="contact@example.com", password="StrongPass!9274"
+        )
+        self.client.force_login(self.user)
+
+    def test_customer_can_save_phone_number_for_billstack_account_setup(self):
+        response = self.client.post(reverse("profile"), {
+            "first_name": "Contact",
+            "last_name": "Customer",
+            "email": "contact@example.com",
+            "phone_number": "08012345678",
+        })
+        self.assertEqual(response.status_code, 302)
+        from .models import CustomerContact
+        self.assertEqual(
+            CustomerContact.objects.get(user=self.user).phone_number,
+            "08012345678",
+        )
+
+    def test_invalid_customer_phone_number_is_rejected(self):
+        response = self.client.post(reverse("profile"), {
+            "first_name": "Contact",
+            "last_name": "Customer",
+            "email": "contact@example.com",
+            "phone_number": "12345",
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Enter an 11-digit Nigerian number")
