@@ -583,3 +583,81 @@ class AdminServicesPageTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Catalogue unavailable")
         self.assertContains(response, "API not connected")
+
+
+
+class BillStackWebhookTests(TestCase):
+    @override_settings(FIELD_ENCRYPTION_KEY=Fernet.generate_key().decode())
+    def setUp(self):
+        from .crypto import encrypt_secret
+        from .models import PlatformConfiguration, BillStackVirtualAccount
+        self.webhook_secret = "billstack-test-webhook-secret"
+        PlatformConfiguration.objects.create(
+            encrypted_billstack_webhook_secret=encrypt_secret(self.webhook_secret),
+            billstack_enabled=True,
+        )
+        self.user = get_user_model().objects.create_user(
+            username="funding-customer", email="funding@example.com", password="StrongPass!9274"
+        )
+        self.account = BillStackVirtualAccount.objects.create(
+            user=self.user,
+            merchant_reference="vtu-test-user-providus",
+            account_number="0123456789",
+            account_name="Funding Customer",
+            bank_name="Providus Bank",
+            bank_code="PROVIDUS",
+        )
+
+    def _post_payment(self, signature_override=None):
+        import hashlib
+        import hmac
+        import json
+        import time
+        from django.test import Client
+        timestamp = str(int(time.time()))
+        payload = {
+            "event": "PAYMENT_NOTIFICATION",
+            "data": {
+                "type": "RESERVED_ACCOUNT_TRANSACTION",
+                "reference": "billstack-payment-001",
+                "merchant_reference": self.account.merchant_reference,
+                "amount": "1500.00",
+                "currency": "NGN",
+                "account": {"account_number": self.account.account_number},
+            },
+        }
+        raw = json.dumps(payload, separators=(",", ":"))
+        signature = hmac.new(
+            self.webhook_secret.encode(),
+            f"{timestamp}.{raw}".encode(),
+            hashlib.sha256,
+        ).hexdigest()
+        client = Client()
+        return client.post(
+            "/webhooks/billstack/",
+            data=raw,
+            content_type="application/json",
+            HTTP_X_WIAXY_TIMESTAMP=timestamp,
+            HTTP_X_WIAXY_SIGNATURE_256=signature_override or signature,
+        )
+
+    def test_verified_payment_credits_wallet_once(self):
+        from .models import Wallet, WalletLedger
+        response = self._post_payment()
+        self.assertEqual(response.status_code, 200, response.content)
+        wallet = Wallet.objects.get(user=self.user)
+        self.assertEqual(wallet.balance, Decimal("1500.00"))
+        self.assertEqual(WalletLedger.objects.filter(wallet=wallet).count(), 1)
+
+    def test_duplicate_notification_does_not_credit_twice(self):
+        from .models import Wallet, WalletLedger
+        first = self._post_payment()
+        second = self._post_payment()
+        self.assertEqual(first.status_code, 200)
+        self.assertEqual(second.status_code, 200)
+        self.assertEqual(Wallet.objects.get(user=self.user).balance, Decimal("1500.00"))
+        self.assertEqual(WalletLedger.objects.count(), 1)
+
+    def test_invalid_signature_is_rejected(self):
+        response = self._post_payment(signature_override="0" * 64)
+        self.assertEqual(response.status_code, 401)
