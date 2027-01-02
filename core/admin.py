@@ -2,7 +2,7 @@ from django import forms
 from django.contrib import admin
 from django.core.exceptions import ValidationError
 from .crypto import encrypt_secret, encrypt_owner_secret, encryption_is_configured
-from .models import PlatformConfiguration, Transaction, BusinessProfile
+from .models import PlatformConfiguration, Transaction, BusinessProfile, Wallet, WalletLedger, BillStackVirtualAccount
 
 
 class PlatformConfigurationForm(forms.ModelForm):
@@ -112,6 +112,57 @@ class BusinessProfileAdmin(admin.ModelAdmin):
 
     def has_add_permission(self, request):
         return not BusinessProfile.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+
+@admin.register(Wallet)
+class WalletAdmin(admin.ModelAdmin):
+    list_display = ("user", "balance", "updated_at")
+    search_fields = ("user__username", "user__email")
+    readonly_fields = ("user", "balance", "updated_at")
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(WalletLedger)
+class WalletLedgerAdmin(admin.ModelAdmin):
+    list_display = ("reference", "wallet", "entry_type", "amount", "balance_after", "created_at")
+    list_filter = ("entry_type", "created_at")
+    search_fields = ("reference", "wallet__user__username", "wallet__user__email")
+    readonly_fields = ("wallet", "reference", "entry_type", "amount", "balance_after", "description", "metadata", "created_at")
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(BillStackVirtualAccount)
+class BillStackVirtualAccountAdmin(admin.ModelAdmin):
+    list_display = ("user", "bank_name", "account_number", "status", "created_at")
+    list_filter = ("status", "bank_code")
+    search_fields = ("user__username", "user__email", "account_number", "merchant_reference")
+    readonly_fields = ("user", "merchant_reference", "account_number", "account_name", "bank_name", "bank_code", "status", "raw_response", "created_at")
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
 
     def has_delete_permission(self, request, obj=None):
         return False
