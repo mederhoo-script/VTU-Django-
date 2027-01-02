@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Fund wallet · {{ business_profile.business_name|default:"Your VTU" }}{% endblock %}
+{% block page_title %}Fund wallet{% endblock %}
+{% block content %}
+<section class="page-intro"><div><span class="home-section-kicker">WALLET FUNDING</span><h2>Fund your wallet</h2><p>Transfer to your dedicated bank account. Confirmed payments are credited to your wallet automatically.</p></div></section>
+<section class="panel settings">
+  <div class="profile-form-heading"><div><small class="eyebrow">AVAILABLE BALANCE</small><h3>₦{{ wallet.balance|floatformat:2 }}</h3><p class="muted">Your customer wallet balance</p></div></div>
+  {% if error %}<p class="field-error">{{ error }}</p>{% endif %}
+  {% if accounts %}
+    {% for account in accounts %}
+      <article class="panel" style="margin:1rem 0;padding:1rem">
+        <small class="eyebrow">{{ account.bank_name }}</small>
+        <h2>{{ account.account_number }}</h2>
+        <p>{{ account.account_name }}</p>
+        <p class="muted">Use this account number for transfers. Your wallet is credited after BillStack confirms the payment.</p>
+      </article>
+    {% endfor %}
+  {% elif billstack_enabled %}
+    <p>Generate a dedicated bank account for this business.</p>
+    <form method="post">{% csrf_token %}
+      <label>Bank
+        <select name="bank">
+          {% for bank in enabled_banks %}
+            <option value="{{ bank.0 }}" {% if bank.0 == default_bank %}selected{% endif %}>{{ bank.1 }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button class="btn primary" type="submit">Generate bank account →</button>
+    </form>
+    <p class="muted">Make sure your email and Nigerian phone number are saved in your profile first.</p>
+  {% else %}
+    <p>Virtual account funding has not been enabled by the business owner yet.</p>
+  {% endif %}
+</section>
+{% endblock %}
