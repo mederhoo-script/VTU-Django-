@@ -4,6 +4,7 @@ from django.contrib.auth import views as auth_views
 from core import views
 
 urlpatterns = [
+    path("webhooks/billstack/", views.billstack_webhook, name="billstack_webhook"),
     path("setup/", views.initial_setup, name="initial_setup"),
     path("owner/setup/", views.owner_setup, name="owner_setup"),
     path("admin/services/", views.admin_services, name="admin_services"),
