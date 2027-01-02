@@ -29,6 +29,17 @@ class PlatformConfigurationForm(forms.ModelForm):
             cleaned.get("encryption_secret") or encryption_is_configured()
         ):
             raise ValidationError("Set an owner encryption code before saving BillStack credentials.")
+        if cleaned.get("encryption_secret") and self.instance.pk:
+            required = (
+                ("api_key", self.instance.encrypted_api_key),
+                ("billstack_api_key", self.instance.encrypted_billstack_api_key),
+                ("billstack_webhook_secret", self.instance.encrypted_billstack_webhook_secret),
+            )
+            missing = [field for field, stored in required if stored and not cleaned.get(field)]
+            if missing:
+                raise ValidationError(
+                    "When changing the encryption code, re-enter every configured secret so all credentials can be re-encrypted."
+                )
         return cleaned
 
     def save(self, commit=True):
@@ -37,8 +48,6 @@ class PlatformConfigurationForm(forms.ModelForm):
         secret = self.cleaned_data.get("encryption_secret")
         billstack_key = self.cleaned_data.get("billstack_api_key")
         webhook_secret = self.cleaned_data.get("billstack_webhook_secret")
-        if secret and (obj.encrypted_api_key or obj.encrypted_billstack_api_key or obj.encrypted_billstack_webhook_secret) and not (key or billstack_key or webhook_secret):
-            raise ValidationError("Re-enter the credentials you want to retain when changing the encryption code.")
         if secret:
             import secrets
             obj.encryption_salt = secrets.token_hex(16)
