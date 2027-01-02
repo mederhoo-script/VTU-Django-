@@ -272,7 +272,8 @@ class DashboardThemeAndCustomerProfileTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "core/dashboard_medersub.html")
-        self.assertContains(response, "Wallet setup pending")
+        self.assertContains(response, "WALLET BALANCE")
+        self.assertContains(response, "Fund Wallet")
         self.assertContains(response, "Recharge PIN")
 
     def test_dashboard_can_use_modern_theme(self):
