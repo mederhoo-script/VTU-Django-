@@ -400,8 +400,12 @@ def billstack_webhook(request):
     except (TypeError, ValueError):
         return JsonResponse({"error": "Invalid JSON payload."}, status=400)
 
+    if not isinstance(payload, dict):
+        return JsonResponse({"error": "Invalid webhook payload."}, status=400)
     event = str(payload.get("event", "")).upper()
     data = payload.get("data") or {}
+    if not isinstance(data, dict):
+        return JsonResponse({"error": "Invalid payment details."}, status=400)
     if event not in {"PAYMENT_NOTIFICATION", "PAYMENT_NOTIFIFICATION"}:
         return JsonResponse({"received": True, "ignored": True}, status=200)
     if str(data.get("type", "")).upper() != "RESERVED_ACCOUNT_TRANSACTION":
@@ -416,8 +420,13 @@ def billstack_webhook(request):
     currency = str(data.get("currency") or payload.get("currency") or "NGN").upper()
     if not payment_reference or not merchant_reference or not amount.is_finite() or amount <= 0:
         return JsonResponse({"error": "Missing or invalid payment details."}, status=400)
-    if amount != amount.quantize(Decimal("0.01")):
-        return JsonResponse({"error": "Payment amount must have no more than two decimal places."}, status=400)
+    if amount > Decimal("999999999999.99"):
+        return JsonResponse({"error": "Payment amount exceeds the supported limit."}, status=400)
+    try:
+        if amount != amount.quantize(Decimal("0.01")):
+            return JsonResponse({"error": "Payment amount must have no more than two decimal places."}, status=400)
+    except InvalidOperation:
+        return JsonResponse({"error": "Invalid payment amount."}, status=400)
     if currency != "NGN":
         return JsonResponse({"error": "Unsupported payment currency."}, status=400)
 
@@ -474,12 +483,15 @@ def billstack_accounts(request):
         else:
             contact = CustomerContact.objects.filter(user=request.user).first()
             try:
-                provision_virtual_account(
-                    config,
-                    request.user,
-                    contact.phone_number if contact else "",
-                    request.POST.get("bank") or config.billstack_default_bank,
-                )
+                with transaction.atomic():
+                    # Serialize account creation per customer so double taps cannot create duplicate remote accounts.
+                    get_user_model().objects.select_for_update().get(pk=request.user.pk)
+                    provision_virtual_account(
+                        config,
+                        request.user,
+                        contact.phone_number if contact else "",
+                        request.POST.get("bank") or config.billstack_default_bank,
+                    )
                 messages.success(request, "Your dedicated bank account is ready.")
                 return redirect("billstack_accounts")
             except BillStackError as exc:
