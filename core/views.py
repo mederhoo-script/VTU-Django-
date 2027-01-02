@@ -89,6 +89,7 @@ def dashboard(request):
     profile = BusinessProfile.objects.first()
     wallet, _ = Wallet.objects.get_or_create(user=request.user)
     billstack_accounts = BillStackVirtualAccount.objects.filter(user=request.user)
+    billstack_enabled = PlatformConfiguration.objects.filter(is_active=True, billstack_enabled=True).exists()
     theme = profile.dashboard_theme if profile else BusinessProfile.DashboardTheme.MEDERSUB
     template = "core/dashboard_medersub.html" if theme == BusinessProfile.DashboardTheme.MEDERSUB else "core/dashboard.html"
     return render(request, template, {
@@ -99,6 +100,7 @@ def dashboard(request):
         "demo_mode": settings.DEMO_PURCHASES_ENABLED,
         "wallet": wallet,
         "billstack_accounts": billstack_accounts,
+        "billstack_enabled": billstack_enabled,
     })
 
 
@@ -355,7 +357,6 @@ def _billstack_webhook_signature_valid(raw_body, timestamp, signature, secret):
     except (TypeError, ValueError):
         return False
     timestamp_seconds = timestamp_value / 1000 if timestamp_value > 10**12 else timestamp_value
-    from django.utils import timezone
     import time
     if abs(time.time() - timestamp_seconds) > 300:
         return False
@@ -385,7 +386,10 @@ def billstack_webhook(request):
     except (RuntimeError, ValueError):
         return JsonResponse({"error": "Webhook verification is not configured."}, status=503)
 
-    raw_body = request.body.decode("utf-8", errors="replace")
+    try:
+        raw_body = request.body.decode("utf-8")
+    except UnicodeDecodeError:
+        return JsonResponse({"error": "Invalid webhook encoding."}, status=400)
     timestamp = request.headers.get("x-wiaxy-timestamp", "")
     signature = request.headers.get("x-wiaxy-signature-256", "")
     if not _billstack_webhook_signature_valid(raw_body, timestamp, signature, secret):
@@ -412,6 +416,8 @@ def billstack_webhook(request):
     currency = str(data.get("currency") or payload.get("currency") or "NGN").upper()
     if not payment_reference or not merchant_reference or not amount.is_finite() or amount <= 0:
         return JsonResponse({"error": "Missing or invalid payment details."}, status=400)
+    if amount != amount.quantize(Decimal("0.01")):
+        return JsonResponse({"error": "Payment amount must have no more than two decimal places."}, status=400)
     if currency != "NGN":
         return JsonResponse({"error": "Unsupported payment currency."}, status=400)
 
@@ -483,6 +489,6 @@ def billstack_accounts(request):
         "wallet": wallet,
         "billstack_enabled": bool(config),
         "default_bank": config.billstack_default_bank if config else "",
-        "enabled_banks": [code for code, label in PlatformConfiguration._meta.get_field("billstack_default_bank").choices],
+        "enabled_banks": [(code, label) for code, label in PlatformConfiguration._meta.get_field("billstack_default_bank").choices if code != "PALMPAY"],
         "error": error,
     })
