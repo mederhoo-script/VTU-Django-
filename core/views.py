@@ -16,7 +16,7 @@ from django.core.paginator import Paginator
 from django.db.models import Q
 from django.shortcuts import redirect, render
 
-from .models import SetupGuard, Transaction, PlatformConfiguration, BusinessProfile, Wallet, WalletLedger, BillStackVirtualAccount
+from .models import SetupGuard, Transaction, PlatformConfiguration, BusinessProfile, Wallet, WalletLedger, BillStackVirtualAccount, CustomerContact
 from .forms import (
     AirtimePurchaseForm,
     BusinessProfileForm,
