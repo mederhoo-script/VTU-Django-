@@ -7,7 +7,7 @@ from django.core.exceptions import ValidationError
 
 from .crypto import encrypt_secret, encryption_is_configured
 from .demo_provider import DATA_PLANS, NETWORKS
-from .models import BusinessProfile, PlatformConfiguration
+from .models import BusinessProfile, PlatformConfiguration, CustomerContact
 
 
 class BusinessProfileForm(forms.ModelForm):
@@ -78,6 +78,13 @@ class BusinessProfileForm(forms.ModelForm):
 
 
 class CustomerProfileForm(forms.ModelForm):
+    phone_number = forms.CharField(
+        label="Phone number",
+        required=False,
+        max_length=20,
+        widget=forms.TextInput(attrs={"autocomplete": "tel", "inputmode": "tel", "placeholder": "08012345678"}),
+    )
+
     class Meta:
         model = get_user_model()
         fields = ("first_name", "last_name", "email")
@@ -86,6 +93,26 @@ class CustomerProfileForm(forms.ModelForm):
             "last_name": forms.TextInput(attrs={"autocomplete": "family-name"}),
             "email": forms.EmailInput(attrs={"autocomplete": "email"}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        contact = CustomerContact.objects.filter(user=self.instance).first()
+        self.fields["phone_number"].initial = contact.phone_number if contact else ""
+
+    def clean_phone_number(self):
+        number = re.sub(r"[\\s-]", "", self.cleaned_data.get("phone_number", ""))
+        if number and not re.fullmatch(r"(?:0\\d{10}|\\+?234\\d{10})", number):
+            raise ValidationError("Enter an 11-digit Nigerian number or a number beginning with +234.")
+        return number
+
+    def save(self, commit=True):
+        user = super().save(commit=commit)
+        if commit:
+            CustomerContact.objects.update_or_create(
+                user=user,
+                defaults={"phone_number": self.cleaned_data.get("phone_number", "")},
+            )
+        return user
 
 
 class CustomerRegistrationForm(UserCreationForm):
