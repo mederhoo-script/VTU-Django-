@@ -1,4 +1,8 @@
 from uuid import uuid4
+import hashlib
+import hmac
+import json
+from decimal import Decimal, InvalidOperation
 
 from django.conf import settings
 from django.contrib import messages
@@ -6,11 +10,13 @@ from django.contrib.auth import get_user_model, login
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.forms import UserCreationForm
 from django.db import transaction
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.shortcuts import redirect, render
 
-from .models import SetupGuard, Transaction, PlatformConfiguration, BusinessProfile
+from .models import SetupGuard, Transaction, PlatformConfiguration, BusinessProfile, Wallet, WalletLedger, BillStackVirtualAccount
 from .forms import (
     AirtimePurchaseForm,
     BusinessProfileForm,
@@ -18,7 +24,7 @@ from .forms import (
     CustomerRegistrationForm,
     DataPurchaseForm,
 )
-from .crypto import encrypt_secret, encryption_is_configured
+from .crypto import encrypt_secret, encryption_is_configured, decrypt_secret
 from .demo_provider import get_demo_catalog, process_demo_purchase
 from .medersub import get_public_catalog, request_v1, MederSubAPIError
 
@@ -333,3 +339,112 @@ def owner_setup(request):
         "api_connected": api_connected,
         "profile_complete": profile_complete,
     })
+
+
+
+def _billstack_webhook_signature_valid(raw_body, timestamp, signature, secret):
+    if not timestamp or not signature or not secret:
+        return False
+    try:
+        timestamp_value = int(timestamp)
+    except (TypeError, ValueError):
+        return False
+    timestamp_seconds = timestamp_value / 1000 if timestamp_value > 10**12 else timestamp_value
+    from django.utils import timezone
+    import time
+    if abs(time.time() - timestamp_seconds) > 300:
+        return False
+    expected = hmac.new(
+        secret.encode("utf-8"),
+        f"{timestamp}.{raw_body}".encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
+    supplied = signature.strip()
+    if supplied.lower().startswith("sha256="):
+        supplied = supplied[7:]
+    return hmac.compare_digest(expected, supplied.lower())
+
+
+@csrf_exempt
+def billstack_webhook(request):
+    if request.method != "POST":
+        return JsonResponse({"status": "ok", "provider": "billstack", "endpoint": "webhook"})
+    config = PlatformConfiguration.objects.filter(is_active=True, billstack_enabled=True).first()
+    if not config:
+        return JsonResponse({"error": "BillStack is not enabled."}, status=503)
+    encrypted_secret = config.encrypted_billstack_webhook_secret or config.encrypted_billstack_api_key
+    if not encrypted_secret:
+        return JsonResponse({"error": "BillStack webhook credentials are not configured."}, status=503)
+    try:
+        secret = decrypt_secret(encrypted_secret)
+    except (RuntimeError, ValueError):
+        return JsonResponse({"error": "Webhook verification is not configured."}, status=503)
+
+    raw_body = request.body.decode("utf-8", errors="replace")
+    timestamp = request.headers.get("x-wiaxy-timestamp", "")
+    signature = request.headers.get("x-wiaxy-signature-256", "")
+    if not _billstack_webhook_signature_valid(raw_body, timestamp, signature, secret):
+        return JsonResponse({"error": "Invalid webhook signature."}, status=401)
+
+    try:
+        payload = json.loads(raw_body)
+    except (TypeError, ValueError):
+        return JsonResponse({"error": "Invalid JSON payload."}, status=400)
+
+    event = str(payload.get("event", "")).upper()
+    data = payload.get("data") or {}
+    if event not in {"PAYMENT_NOTIFICATION", "PAYMENT_NOTIFIFICATION"}:
+        return JsonResponse({"received": True, "ignored": True}, status=200)
+    if str(data.get("type", "")).upper() != "RESERVED_ACCOUNT_TRANSACTION":
+        return JsonResponse({"received": True, "ignored": True}, status=200)
+
+    payment_reference = str(data.get("reference") or "").strip()
+    merchant_reference = str(data.get("merchant_reference") or "").strip()
+    try:
+        amount = Decimal(str(data.get("amount", "")))
+    except (InvalidOperation, TypeError, ValueError):
+        return JsonResponse({"error": "Invalid payment amount."}, status=400)
+    currency = str(data.get("currency") or payload.get("currency") or "NGN").upper()
+    if not payment_reference or not merchant_reference or not amount.is_finite() or amount <= 0:
+        return JsonResponse({"error": "Missing or invalid payment details."}, status=400)
+    if currency != "NGN":
+        return JsonResponse({"error": "Unsupported payment currency."}, status=400)
+
+    try:
+        with transaction.atomic():
+            account = BillStackVirtualAccount.objects.select_for_update().select_related("user").filter(
+                merchant_reference=merchant_reference
+            ).first()
+            if not account or account.status != BillStackVirtualAccount.Status.ACTIVE:
+                return JsonResponse({"error": "Virtual account not found or inactive."}, status=503)
+            notified_number = str((data.get("account") or {}).get("account_number") or "").strip()
+            if notified_number and notified_number != account.account_number:
+                return JsonResponse({"error": "Virtual account number mismatch."}, status=400)
+
+            wallet, _ = Wallet.objects.get_or_create(user=account.user)
+            wallet = Wallet.objects.select_for_update().get(pk=wallet.pk)
+            ledger_reference = f"BILLSTACK-{payment_reference}"
+            existing = WalletLedger.objects.filter(reference=ledger_reference).first()
+            if existing:
+                return JsonResponse({"received": True, "duplicate": True, "reference": payment_reference})
+            wallet.balance = wallet.balance + amount
+            wallet.save(update_fields=["balance", "updated_at"])
+            WalletLedger.objects.create(
+                wallet=wallet,
+                reference=ledger_reference,
+                entry_type=WalletLedger.EntryType.DEPOSIT,
+                amount=amount,
+                balance_after=wallet.balance,
+                description=f"BillStack deposit · {account.bank_name}",
+                metadata={
+                    "provider": "billstack",
+                    "payment_reference": payment_reference,
+                    "merchant_reference": merchant_reference,
+                    "wiaxy_ref": data.get("wiaxy_ref"),
+                    "currency": currency,
+                },
+            )
+    except Exception:
+        return JsonResponse({"error": "Unable to process payment. Please retry."}, status=500)
+
+    return JsonResponse({"received": True, "credited": str(amount), "reference": payment_reference}, status=200)
